@@ -1,0 +1,35 @@
+# ============================================
+# Large Raw Media & Cache Files (DO NOT COMMIT)
+# ============================================
+# Raw MP4/AVI videos & large archives
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+*.tar
+*.gz
+*.rar
+
+# Exclude heavy raw video folders
+data/raw_videos/
+data/dataRWF-2000/
+data/dataCCTVandNONCCTV/
+data/debug_videos/
+data/visualizations/
+data/logs/
+RWF2000.zip
+
+# Python & System Cache
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.pytest_cache/
+.vscode/
+
+# Keep Models, Scripts, Reports, Annotations, Documentation
+!models/*.keras
+!*.pt
+!data/annotations/
