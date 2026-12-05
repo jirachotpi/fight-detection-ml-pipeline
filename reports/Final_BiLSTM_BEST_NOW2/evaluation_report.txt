@@ -1,0 +1,36 @@
+=====================================================
+ BEST_NOW2 BiLSTM EVALUATION REPORT 🛡️
+=====================================================
+Model Architecture: 2-Layer BiLSTM(64) + BatchNorm + Dropout(0.4)
+Feature Configuration: 9 Physics Interaction Features (T=64)
+Evaluation Dataset: FULL_DATA_step4_v2_olddata_NEW (86,025 Test Samples)
+Generated At: 2026-10-14 12:46:51
+=====================================================
+
+[Summary Metrics]
+Accuracy  : 95.08% (0.9508)
+F1-Score  : 0.8062
+Recall    : 0.8273 (82.73%)
+Precision : 0.7862 (78.62%)
+AUC-ROC   : 0.9763
+
+[Comparison with BiGRU Baseline (BEST_NOW2)]
+Metric          BiGRU Baseline      BiLSTM Baseline     Delta
+-------------------------------------------------------------
+Accuracy        95.88%              95.08%              -0.80%
+F1-Score        0.8337              0.8062              -0.0275
+Recall          0.8400              0.8273              -0.0127
+Precision       0.8300              0.7862              -0.0438
+AUC-ROC         0.9805              0.9763              -0.0042
+
+[Full Classification Report]
+              precision    recall  f1-score   support
+
+      Normal     0.9754    0.9682    0.9718     75383
+       Fight     0.7862    0.8273    0.8062     10642
+
+    accuracy                         0.9508     86025
+   macro avg     0.8808    0.8978    0.8890     86025
+weighted avg     0.9520    0.9508    0.9513     86025
+
+=====================================================

@@ -1,0 +1,26 @@
+=====================================================
+ MODEL BENCHMARK REPORT: Kwan-Loo Joint Angles
+=====================================================
+Model Architecture : BiGRU
+Feature Type       : Joint Angles (16 Angles per Frame)
+Date               : 2026-09-16 21:29:35
+=====================================================
+
+[Summary Metrics]
+Accuracy         : 0.6339 (63.39%)
+F1-Score (Fight) : 0.5313
+Recall (Fight)   : 0.6482
+Precision (Fight): 0.4502
+AUC-ROC          : 0.6961
+
+[Classification Report]
+              precision    recall  f1-score   support
+
+      Normal     0.7911    0.6272    0.6997    110274
+       Fight     0.4502    0.6482    0.5313     51924
+
+    accuracy                         0.6339    162198
+   macro avg     0.6206    0.6377    0.6155    162198
+weighted avg     0.6819    0.6339    0.6458    162198
+
+=====================================================

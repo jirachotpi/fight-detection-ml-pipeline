@@ -1,7 +1,6 @@
 # ============================================
-# Large Raw Media & Cache Files (DO NOT COMMIT)
+# Data, Media & Archives (DO NOT COMMIT)
 # ============================================
-# Raw MP4/AVI videos & large archives
 *.mp4
 *.avi
 *.mov
@@ -10,26 +9,72 @@
 *.tar
 *.gz
 *.rar
+*.pkl
+*.npy
+*.npz
+data/
 
-# Exclude heavy raw video folders
-data/raw_videos/
-data/dataRWF-2000/
-data/dataCCTVandNONCCTV/
-data/debug_videos/
-data/visualizations/
-data/logs/
-RWF2000.zip
+# ============================================
+# Model Weights (Keep ONLY Best BiGRU Model)
+# ============================================
+*.pt
+*.pth
+*.onnx
+*.h5
+models/*
+!models/fight_detection_final_BiGRU.keras
 
-# Python & System Cache
+# ============================================
+# Local Workspace, Thesis & Scratch Clutter
+# ============================================
+scratch/
+proposal/
+.agents/
+.vscode/
+.idea/
+*.log
+*.aux
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.out
+
+# Root temporary research/presentation artifacts
+kwanloo_*
+page10_img_0_Im0.png
+extracted_slides_text.txt
+architecture_diagram_generator_original.py
+generate_table_images.py
+scripts/merge_signed_form.py
+scripts/presentation/
+scripts/old/
+
+# ============================================
+# Reports (Keep Curated Benchmark & Ablation Reports)
+# ============================================
+reports/presentation/
+reports/walkthroughs/
+reports/FULL_REPORT_READABLE.md
+reports/BiGRU_*/
+reports/BiLSTM_*/
+reports/Transformer_*/
+reports/Final_BiGRU_2026*/
+reports/Final_BiLSTM_2026*/
+reports/Final_Transformer_*/
+reports/benchmark_results_no_skip/
+reports/master_ablation_study/
+
+# ============================================
+# Python & Environment Cache
+# ============================================
 __pycache__/
 *.py[cod]
 *$py.class
 venv/
 .venv/
 .pytest_cache/
-.vscode/
-
-# Keep Models, Scripts, Reports, Annotations, Documentation
-!models/*.keras
-!*.pt
-!data/annotations/
+.env
+.env.*
+!.env.example

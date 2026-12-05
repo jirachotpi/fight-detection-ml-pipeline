@@ -1,0 +1,92 @@
+[
+  {
+    "architecture": "Arch_BiGRU",
+    "parameters": 108481,
+    "accuracy": 0.9390409764603312,
+    "f1": 0.7738095238095238,
+    "recall": 0.842886675436948,
+    "precision": 0.7151969382873545,
+    "auc_roc": 0.9721297362872681
+  },
+  {
+    "architecture": "Arch_UniLSTM",
+    "parameters": 54593,
+    "accuracy": 0.8901017146178436,
+    "f1": 0.6632951064890662,
+    "recall": 0.875023491824845,
+    "precision": 0.5340674466620785,
+    "auc_roc": 0.9560391628898397
+  },
+  {
+    "architecture": "Arch_UniGRU",
+    "parameters": 41985,
+    "accuracy": 0.8760941586748039,
+    "f1": 0.6389839119390347,
+    "recall": 0.8863935350498027,
+    "precision": 0.49954985966212995,
+    "auc_roc": 0.95379621108362
+  },
+  {
+    "architecture": "Arch_Transformer",
+    "parameters": 4119,
+    "accuracy": 0.9086195873292647,
+    "f1": 0.697339544912024,
+    "recall": 0.8509678631836121,
+    "precision": 0.5906985845672168,
+    "auc_roc": 0.9584505803394132
+  },
+  {
+    "architecture": "Arch_1D_CNN",
+    "parameters": 16769,
+    "accuracy": 0.9325428654460912,
+    "f1": 0.7520615253151036,
+    "recall": 0.8270062018417591,
+    "precision": 0.6895714173783594,
+    "auc_roc": 0.9666709414809385
+  },
+  {
+    "architecture": "Arch_Dense_MLP",
+    "parameters": 84993,
+    "accuracy": 0.7350653879686138,
+    "f1": 0.3752980840391415,
+    "recall": 0.6433001315542192,
+    "precision": 0.26492782787043845,
+    "auc_roc": 0.7882001927821112
+  },
+  {
+    "architecture": "Arch_1Layer_BiLSTM",
+    "parameters": 42561,
+    "accuracy": 0.8999244405696019,
+    "f1": 0.6850557892811414,
+    "recall": 0.8798158240932156,
+    "precision": 0.5608937878152519,
+    "auc_roc": 0.9595513176945776
+  },
+  {
+    "architecture": "Arch_3Layer_BiLSTM",
+    "parameters": 241217,
+    "accuracy": 0.9429235687300204,
+    "f1": 0.7827049035227474,
+    "recall": 0.8309528284157114,
+    "precision": 0.7397523841392003,
+    "auc_roc": 0.9714760731368371
+  },
+  {
+    "architecture": "Arch_Narrow_BiLSTM_32",
+    "parameters": 38209,
+    "accuracy": 0.8917872711421099,
+    "f1": 0.66544474393531,
+    "recall": 0.8699492576583349,
+    "precision": 0.5387883373101321,
+    "auc_roc": 0.954955598378684
+  },
+  {
+    "architecture": "Arch_Wide_BiLSTM_128",
+    "parameters": 545857,
+    "accuracy": 0.6731880267364139,
+    "f1": 0.42090302381148553,
+    "recall": 0.9600638977635783,
+    "precision": 0.269535165936791,
+    "auc_roc": 0.9321754764467921
+  }
+]
