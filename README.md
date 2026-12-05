@@ -15,6 +15,12 @@
 ![Ultralytics](https://img.shields.io/badge/YOLO11--Pose-00FFFF?logo=yolo&logoColor=black)
 ![OpenCV](https://img.shields.io/badge/OpenCV_4.9-5C3EE8?logo=opencv&logoColor=white)
 
+<br />
+<br />
+
+<img src="docs/assets/live_demo.gif" alt="Real-Time Fight Detection Live Demo" width="95%" />
+<p><em>Real-time GPU inference (YOLO11-Pose + ByteTrack + 2-Layer BiGRU): 17-keypoint tracking → instant fight detection alert → automatic forensic snapshot & MP4 evidence playback.</em></p>
+
 </div>
 
 ---
