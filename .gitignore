@@ -42,11 +42,11 @@ proposal/
 *.out
 
 # Root temporary research/presentation artifacts
-kwanloo_*
-page10_img_0_Im0.png
-extracted_slides_text.txt
-architecture_diagram_generator_original.py
-generate_table_images.py
+/kwanloo_*
+/page10_img_0_Im0.png
+/extracted_slides_text.txt
+/architecture_diagram_generator_original.py
+/generate_table_images.py
 scripts/merge_signed_form.py
 scripts/presentation/
 scripts/old/

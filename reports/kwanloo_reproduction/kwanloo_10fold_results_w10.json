@@ -1,0 +1,128 @@
+{
+  "metadata": {
+    "paper": "Kevin B. Kwan-Loo et al. (IEEE Access, 2022)",
+    "dataset": "Kranok-NV (3,683 videos)",
+    "window_size": 10,
+    "smoothing_window": 5,
+    "folds": 10,
+    "architecture": "Dense(500)->(300)->Dropout(0.4)->(100)->(50)->Dropout(0.3)->(25)->(10)->(5)->Softmax(2)"
+  },
+  "table1_video_level": {
+    "accuracy": 0.9980993755090959,
+    "Normal": {
+      "precision": 1.0,
+      "recall": 0.9976666666666667,
+      "f1_score": 0.9988319706324045,
+      "specificity": 1.0,
+      "count": 3000
+    },
+    "Violent": {
+      "precision": 0.9898550724637681,
+      "recall": 1.0,
+      "f1_score": 0.9949016751638747,
+      "specificity": 0.9976666666666667,
+      "count": 683
+    },
+    "confusion_matrix": {
+      "TN": 2993,
+      "FP": 7,
+      "FN": 0,
+      "TP": 683
+    }
+  },
+  "table2_frame_level": {
+    "accuracy": 0.9810837960009231,
+    "Normal": {
+      "precision": 0.9810721464770796,
+      "recall": 0.9777349817194423,
+      "f1_score": 0.9794007213812677,
+      "specificity": 0.9839356798823689,
+      "count": 271053
+    },
+    "Violent": {
+      "precision": 0.9810936545480178,
+      "recall": 0.9839356798823689,
+      "f1_score": 0.9825126120021083,
+      "specificity": 0.9777349817194423,
+      "count": 318283
+    },
+    "confusion_matrix": {
+      "TN": 265018,
+      "FP": 6035,
+      "FN": 5113,
+      "TP": 313170
+    }
+  },
+  "fold_details": [
+    {
+      "fold": 1,
+      "video_accuracy": 0.997289972899729,
+      "video_f1_violent": 0.9928057553956835,
+      "frame_accuracy": 0.9674889554362973,
+      "frame_f1_violent": 0.9692050608737168
+    },
+    {
+      "fold": 2,
+      "video_accuracy": 0.997289972899729,
+      "video_f1_violent": 0.9928057553956835,
+      "frame_accuracy": 0.9791009397900079,
+      "frame_f1_violent": 0.9809657017757236
+    },
+    {
+      "fold": 3,
+      "video_accuracy": 1.0,
+      "video_f1_violent": 1.0,
+      "frame_accuracy": 0.9795637061009229,
+      "frame_f1_violent": 0.9797846062642032
+    },
+    {
+      "fold": 4,
+      "video_accuracy": 0.9972826086956522,
+      "video_f1_violent": 0.9927007299270073,
+      "frame_accuracy": 0.9840286557100716,
+      "frame_f1_violent": 0.98674191630033
+    },
+    {
+      "fold": 5,
+      "video_accuracy": 1.0,
+      "video_f1_violent": 1.0,
+      "frame_accuracy": 0.9894441450315004,
+      "frame_f1_violent": 0.9896881013761302
+    },
+    {
+      "fold": 6,
+      "video_accuracy": 0.9972826086956522,
+      "video_f1_violent": 0.9927007299270073,
+      "frame_accuracy": 0.9823940805166567,
+      "frame_f1_violent": 0.9844495721840827
+    },
+    {
+      "fold": 7,
+      "video_accuracy": 0.9972826086956522,
+      "video_f1_violent": 0.9927007299270073,
+      "frame_accuracy": 0.9843812641988507,
+      "frame_f1_violent": 0.9866357932049797
+    },
+    {
+      "fold": 8,
+      "video_accuracy": 1.0,
+      "video_f1_violent": 1.0,
+      "frame_accuracy": 0.9880856367768898,
+      "frame_f1_violent": 0.9882233576113346
+    },
+    {
+      "fold": 9,
+      "video_accuracy": 0.9972826086956522,
+      "video_f1_violent": 0.9927007299270073,
+      "frame_accuracy": 0.9762929859937871,
+      "frame_f1_violent": 0.9770815405419645
+    },
+    {
+      "fold": 10,
+      "video_accuracy": 0.9972826086956522,
+      "video_f1_violent": 0.9927007299270073,
+      "frame_accuracy": 0.9820865577529378,
+      "frame_f1_violent": 0.9825119792941834
+    }
+  ]
+}
