@@ -22,6 +22,9 @@ os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
 import tensorflow as tf
 from sklearn.metrics import classification_report, accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from pair_smoothing import track_ids, smooth_within_tracks, consecutive_k_within_tracks
+
 MODEL_PATH = "models/fight_detection_final_BiLSTM_BEST_NOW2.keras"
 DATA_DIR = "data/processed/datasets_final/FULL_DATA_step4_v2_olddata_NEW"
 OUTPUT_DIR = "reports/ablation_study_bilstm"
@@ -55,69 +58,52 @@ def evaluate_threshold_sweep(y_true, y_prob):
 
     return results
 
-def evaluate_temporal_smoothing(y_true, y_prob):
-    print("\n" + "=" * 65)
-    print(" 🌊 DIMENSION 5.2: TEMPORAL FILTERING & SMOOTHING (BiLSTM - 86K Data)")
-    print("=" * 65)
-    print(f"{'Filter Strategy':<25} | {'Accuracy':<10} | {'F1 (Fight)':<12} | {'Recall':<10} | {'Precision':<10}")
-    print("-" * 65)
+def evaluate_temporal_smoothing(y_true, y_prob, X_test):
+    # Smoothing is done inside each pair track only (see scripts/pair_smoothing.py).
+    # The old version smoothed the whole flattened test set, which mixed
+    # different videos/pairs and used future windows, so it overstated the gain.
+    ids = track_ids(X_test, stride=32)
+    print()
+    print("=" * 75)
+    print(f" 🌊 DIMENSION 5.2: TEMPORAL SMOOTHING INSIDE EACH PAIR TRACK ({ids.max() + 1:,} tracks)")
+    print("=" * 75)
+    print(f"{'Filter Strategy':<35} | {'Accuracy':<10} | {'F1 (Fight)':<12} | {'Recall':<10} | {'Precision':<10}")
+    print("-" * 75)
 
     smoothing_results = []
-    
-    # 1. Raw Threshold 0.50
-    y_raw = (y_prob >= 0.50).astype(int)
-    smoothing_results.append({
-        "strategy": "Raw Window (No Filter)",
-        "accuracy": float(accuracy_score(y_true, y_raw)),
-        "f1": float(f1_score(y_true, y_raw, pos_label=1)),
-        "recall": float(recall_score(y_true, y_raw, pos_label=1)),
-        "precision": float(precision_score(y_true, y_raw, pos_label=1, zero_division=0))
-    })
 
-    # 2. Moving Average Windows W = 3, 5, 7
+    def add(name, y_pred, mode):
+        acc = accuracy_score(y_true, y_pred)
+        f1 = f1_score(y_true, y_pred, pos_label=1)
+        rec = recall_score(y_true, y_pred, pos_label=1)
+        prec = precision_score(y_true, y_pred, pos_label=1, zero_division=0)
+        smoothing_results.append({
+            "strategy": name,
+            "mode": mode,
+            "accuracy": float(acc),
+            "f1": float(f1),
+            "recall": float(rec),
+            "precision": float(prec)
+        })
+        print(f"{name:<35} | {acc*100:<9.2f}% | {f1:<12.4f} | {rec:<10.4f} | {prec:<10.4f}")
+
+    # 1. Raw threshold 0.50
+    add("Raw Window (No Filter)", (y_prob >= 0.50).astype(int), "raw")
+
+    # 2. Moving average W = 3, 5, 7
+    #    causal  = current + previous windows only (usable in real time)
+    #    centered = also uses later windows of the same track (offline only)
     for w in [3, 5, 7]:
-        kernel = np.ones(w) / w
-        prob_smooth = np.convolve(y_prob, kernel, mode='same')
-        y_smooth = (prob_smooth >= 0.50).astype(int)
-        
-        acc = accuracy_score(y_true, y_smooth)
-        f1 = f1_score(y_true, y_smooth, pos_label=1)
-        rec = recall_score(y_true, y_smooth, pos_label=1)
-        prec = precision_score(y_true, y_smooth, pos_label=1, zero_division=0)
-        
-        strat_name = f"Moving Average (W={w})"
-        smoothing_results.append({
-            "strategy": strat_name,
-            "accuracy": float(acc),
-            "f1": float(f1),
-            "recall": float(rec),
-            "precision": float(prec)
-        })
-        print(f"{strat_name:<25} | {acc*100:<9.2f}% | {f1:<12.4f} | {rec:<10.4f} | {prec:<10.4f}")
+        p = smooth_within_tracks(y_prob, ids, w, causal=True)
+        add(f"Moving Average causal (W={w})", (p >= 0.50).astype(int), "causal")
+    for w in [3, 5, 7]:
+        p = smooth_within_tracks(y_prob, ids, w, causal=False)
+        add(f"Moving Average centered (W={w})", (p >= 0.50).astype(int), "centered")
 
-    # 3. Consecutive-K Alerts (K=2, K=3)
+    # 3. Consecutive-K alerts (K=2, K=3), counted inside each track
+    raw_bool = (y_prob >= 0.50).astype(int)
     for k in [2, 3]:
-        raw_bool = (y_prob >= 0.50).astype(int)
-        # Sequence of K ones in a row
-        filt_k = np.zeros_like(raw_bool)
-        for i in range(k - 1, len(raw_bool)):
-            if np.all(raw_bool[i - k + 1 : i + 1] == 1):
-                filt_k[i] = 1
-                
-        acc = accuracy_score(y_true, filt_k)
-        f1 = f1_score(y_true, filt_k, pos_label=1)
-        rec = recall_score(y_true, filt_k, pos_label=1)
-        prec = precision_score(y_true, filt_k, pos_label=1, zero_division=0)
-        
-        strat_name = f"Consecutive-K (K={k})"
-        smoothing_results.append({
-            "strategy": strat_name,
-            "accuracy": float(acc),
-            "f1": float(f1),
-            "recall": float(rec),
-            "precision": float(prec)
-        })
-        print(f"{strat_name:<25} | {acc*100:<9.2f}% | {f1:<12.4f} | {rec:<10.4f} | {prec:<10.4f}")
+        add(f"Consecutive-K (K={k})", consecutive_k_within_tracks(raw_bool, ids, k), "causal")
 
     return smoothing_results
 
@@ -169,9 +155,13 @@ def main():
     plot_threshold_tradeoff(threshold_results, OUTPUT_DIR)
 
     # Dimension 5.2: Temporal Smoothing
-    smoothing_results = evaluate_temporal_smoothing(y_test, y_prob)
+    smoothing_results = evaluate_temporal_smoothing(y_test, y_prob, X_test)
+
+    auc = roc_auc_score(y_test, y_prob)
+    print(f"Test Set AUC-ROC: {auc:.4f}")
 
     output_data = {
+        "auc_roc": float(auc),
         "threshold_sweep": threshold_results,
         "smoothing_filters": smoothing_results
     }
