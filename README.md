@@ -61,7 +61,17 @@ Window-level results on the held-out test set (threshold $\tau = 0.50$). The mov
 </div>
 
 ### 1. Datasets & Leakage-Free Video-Level Split
-Compiled from **4 public sources** totaling **2,432 video clips** (941 Fight / 1,491 Normal): **UBI-Fights** (781 clips), **CCTV-Fights-style** footage (739 clips), **Kranok-NV** (570 clips), and **RWF-2000** (342 clips). Splitting is done **per video**, so windows from one video never appear in two splits. Train is undersampled to 50/50; validation and test keep the natural imbalance:
+Compiled from **4 public sources** totaling **2,432 video clips** (941 Fight / 1,491 Normal). Counts are the clips listed in `data/processed/candidates_old_data/candidate_pairs.json`, the input of the main BiGRU's dataset:
+
+| Source | Clips available locally | Clips used | Classes used |
+| :--- | :---: | :---: | :--- |
+| **UBI-Fights** | 1,000 (216 fight / 784 normal) | **781** | 202 fight + 579 normal |
+| **CCTV-Fights** (`CCTV_DATA` + `NON_CCTV_DATA`) | 1,000 | **739** | fight only |
+| **RWF-2000** | 2,000 (1,000 fight / 1,000 non-fight) | **342** | normal only |
+| **Kranok-NV** | 3,683 (683 violent / 3,000 normal) | **570** | normal only |
+| **Total** | | **2,432** | 941 fight + 1,491 normal |
+
+About 1,928 of these clips contain a candidate pair visible together for at least 64 frames; the rest add no windows. Fight clips come only from UBI-Fights and CCTV-Fights, while most normal clips come from RWF-2000 and Kranok-NV (see Known Limitations). Splitting is done **per video**, so windows from one video never appear in two splits. Train is undersampled to 50/50; validation and test keep the natural imbalance:
 
 | Dataset Split | Normal Sequences | Fight Sequences | Total Sequences ($T=64$) | Fight Ratio |
 | :--- | :---: | :---: | :---: | :---: |
@@ -162,7 +172,8 @@ Measured by the author on **AMD Ryzen 5 5600 (6C/12T) + 16 GB DDR4 + NVIDIA GeFo
 ## Known Limitations
 
 * **Window-level metrics.** All accuracy/F1 numbers are per 64-frame pair window. The live pipeline (alerts per video or per event) has not been evaluated on a labelled set.
-* **Dataset rebuild.** `scripts/step4_feature_engineering_v2_NEWDATA.py` keeps fight windows only if `avg_dist <= 400` and `max_vel >= 1.5`, thresholds written for pixel coordinates. On the 0–1 coordinates stored by step 2 this would drop every fight window, so the dataset in `data/processed/datasets_final/FULL_DATA_step4_v2_olddata_NEW` was produced by an earlier variant of the script that is not preserved exactly. The saved `.npy` files are the reference for all reported results.
+* **Dataset rebuild.** `scripts/step4_feature_engineering_v2_NEWDATA.py` keeps fight windows only if `avg_dist <= 400` and `max_vel >= 1.5`, thresholds written for pixel coordinates. On the 0–1 coordinates stored by step 2 this would drop every fight window, The script also reads each video's keypoint file from a `path` field that none of the pairs in `candidate_pairs.json` have, so run as written it skips every video. The dataset in `data/processed/datasets_final/FULL_DATA_step4_v2_olddata_NEW` was therefore produced by an earlier variant of the script that is not preserved exactly. The saved `.npy` files are the reference for all reported results.
+* **Source and class are linked.** Every fight clip comes from UBI-Fights or CCTV-Fights, and RWF-2000 and Kranok-NV contribute only normal clips. The model may partly learn differences between the sources (camera, framing, resolution) instead of fighting itself. Adding the unused fight clips of RWF-2000 and Kranok-NV would remove this shortcut.
 * **Missing poses in training data.** When YOLO found no pose in a person crop, step 2 stored all-zero keypoints, so the centroid jumps to (0, 0) for that frame. Such jumps appear in 61–69% of test windows (both classes). `step6_inference.py` skips frames without a pose instead, so live inputs are cleaner than the training inputs.
 * **Different selection of pairs.** Training used the pairs chosen by step 3; `step6_inference.py` scores every pair of people standing within 2.5 × person height of each other, which can include harder pairs than the test set.
 
