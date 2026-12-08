@@ -84,7 +84,7 @@ For each candidate pair $(A, B)$ with torso centroids $C_{a,t}, C_{b,t}$ (averag
 ## Experimental Evaluation
 
 ### 1. Benchmark vs. Traditional Joint Angles
-To evaluate whether interpersonal kinematics outperform single-person pose geometry in CCTV scenes, we compared our **9 Physics Features** with the **16 Joint Angles** method of Kwan-Loo et al. Both use the same YOLO11-Pose keypoints and the same videos, but **the windowing and test sets differ** (86,025 pair windows for the physics features vs. 162,198 samples for the joint-angle models), so the rows below are indicative rather than a strict head-to-head:
+To evaluate whether interpersonal kinematics outperform single-person pose geometry in CCTV scenes, we compared our **9 Physics Features** with the **16 Joint Angles** method of Kwan-Loo et al. Both use the same YOLO11-Pose keypoints from our own videos, but **the test sets differ**: the physics-feature rows use 2,432 videos (`candidates_old_data`, 86,025 test windows), while the joint-angle rows use 2,868 videos (`candidates_old_V3`, 162,198 test samples) with a differently ordered video list, so the two splits share only a small part of their test videos, so the rows below are indicative rather than a strict head-to-head:
 
 | Rank | Model & Method | Feature Set | Dim | Accuracy | Fight F1 | Recall | Precision |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
