@@ -1,3 +1,5 @@
+> **เอกสารเก่า (เก็บไว้อ้างอิง):** เขียนก่อนการแก้ไขเดือน ธ.ค. 2026 ตอนนั้นยังถือว่า `best_leatest` เป็นโมเดลที่ดีที่สุด ปัจจุบันระบบใช้ BEST_NOW2 ข้อมูลที่ถูกต้องดูที่ README.md
+
 # 🔍 Code Traceability — ใช้โค้ดไหนในแต่ละขั้นตอน
 
 > ตรวจสอบย้อนกลับว่าโมเดลที่ดีที่สุด (`best_leatest`) ถูกสร้างขึ้นจากโค้ดและข้อมูลอะไรบ้าง
@@ -74,7 +76,7 @@ flowchart TD
 
 | รายการ | ค่า |
 |---|---|
-| **โค้ดที่ใช้** | [step2_extract_keypoints_yolo.py](file:///D:/fight_detection_project/scripts/step2_extract_keypoints_yolo.py) |
+| **โค้ดที่ใช้** | [step2_extract_keypoints_yolo.py](../../scripts/step2_extract_keypoints_yolo.py) |
 | **YOLO Model** | `yolo11n-pose.pt` (6.25 MB) |
 | **Device** | GPU (CUDA) ถ้ามี, ไม่งั้น CPU |
 | **Input** | `data/raw_videos/fight/` (216 MP4) + `data/raw_videos/normal/` (784 MP4) |
@@ -95,7 +97,7 @@ flowchart TD
 
 | รายการ | ค่า |
 |---|---|
-| **โค้ดที่ใช้** | [step3_candidate_selection_yolo.py](file:///D:/fight_detection_project/scripts/step3_candidate_selection_yolo.py) |
+| **โค้ดที่ใช้** | [step3_candidate_selection_yolo.py](../../scripts/step3_candidate_selection_yolo.py) |
 | **Input** | `data/processed/keypoints_YOLO_DATA/*.pkl` |
 | **Output** | `data/processed/candidates_old_V3/candidate_pairs.json` |
 | **Min Overlap** | 30 frames |
@@ -117,7 +119,7 @@ flowchart TD
 
 | รายการ | ค่า |
 |---|---|
-| **โค้ดที่ใช้** | [step4_feature_engineering_v2_fixed.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed.py) |
+| **โค้ดที่ใช้** | [step4_feature_engineering_v2_fixed.py](../../scripts/step4_feature_engineering_v2_fixed.py) |
 | **Input Candidates** | `data/processed/candidates_old_V3/candidate_pairs.json` |
 | **Input Keypoints** | `data/processed/keypoints_YOLO_DATA/` |
 | **Output** | `data/processed/datasets_final/FULL_DATA_step4_v2_olddata_NEW7/` |
@@ -151,8 +153,8 @@ best_new/y_train.npy : Fight=66,130 | Normal=66,130 (balanced)
 
 | รายการ | ค่า |
 |---|---|
-| **โค้ดที่ใช้ (best_leatest)** | [step5_train_final.py](file:///D:/fight_detection_project/scripts/step5_train_final.py) หรือ [step5_train_final4_mix.py](file:///D:/fight_detection_project/scripts/step5_train_final4_mix.py) |
-| **โค้ดที่ใช้ (recall89)** | [step5_train_final4_mix.py](file:///D:/fight_detection_project/scripts/step5_train_final4_mix.py) ✅ (มี `Input Dataset: best_new` + `Total Parameters: 61,729` ในรายงาน) |
+| **โค้ดที่ใช้ (best_leatest)** | [step5_train_final.py](../../scripts/step5_train_final.py) หรือ [step5_train_final4_mix.py](../../scripts/step5_train_final4_mix.py) |
+| **โค้ดที่ใช้ (recall89)** | [step5_train_final4_mix.py](../../scripts/step5_train_final4_mix.py) ✅ (มี `Input Dataset: best_new` + `Total Parameters: 61,729` ในรายงาน) |
 | **Input** | `data/processed/datasets_final/best_new/` |
 | **Output Model** | `models/fight_detection_final_BiGRU_{timestamp}.keras` |
 | **Output Report** | `reports/Final_BiGRU_{timestamp}/` |
@@ -198,7 +200,7 @@ Total Parameters: 61,729
 
 ## Step 6: Inference (ใช้โมเดลจริง)
 
-### สคริปต์หลัก: [step6_inference.py](file:///D:/fight_detection_project/scripts/step6_inference.py)
+### สคริปต์หลัก: [step6_inference.py](../../scripts/step6_inference.py)
 
 | รายการ | ค่า |
 |---|---|
@@ -213,7 +215,7 @@ Total Parameters: 61,729
 python scripts/step6_inference.py --video input.mp4 --model models/fight_detection_final_BiGRU.keras
 ```
 
-### สคริปต์ทดสอบ: [test_inference_video.py](file:///D:/fight_detection_project/scripts/test_inference_video.py)
+### สคริปต์ทดสอบ: [test_inference_video.py](../../scripts/test_inference_video.py)
 
 | รายการ | ค่า |
 |---|---|
@@ -235,10 +237,10 @@ python scripts/step6_inference.py --video input.mp4 --model models/fight_detecti
 
 | ขั้นตอน | ไฟล์โค้ด | YOLO Model | Input | Output |
 |---|---|---|---|---|
-| **Step 2** | [step2_extract_keypoints_yolo.py](file:///D:/fight_detection_project/scripts/step2_extract_keypoints_yolo.py) | `yolo11n-pose.pt` | `raw_videos/` (1000 MP4) | `keypoints_YOLO_DATA/*.pkl` |
-| **Step 3** | [step3_candidate_selection_yolo.py](file:///D:/fight_detection_project/scripts/step3_candidate_selection_yolo.py) | — | `keypoints_YOLO_DATA/` | `candidates_old_V3/candidate_pairs.json` |
-| **Step 4** | [step4_feature_engineering_v2_fixed.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed.py) | — | candidates + keypoints | `best_new/` (X/y .npy) |
-| **Step 5** | [step5_train_final4_mix.py](file:///D:/fight_detection_project/scripts/step5_train_final4_mix.py) | — | `best_new/` | `fight_detection_final_BiGRU.keras` |
-| **Step 6** | [step6_inference.py](file:///D:/fight_detection_project/scripts/step6_inference.py) | `yolov8n-pose.pt` | วิดีโอ + BiGRU model | `output_result.mp4` |
-| **ทดสอบ** | [test_inference_video.py](file:///D:/fight_detection_project/scripts/test_inference_video.py) | `yolo11n-pose.pt` | วิดีโอ + BiGRU model | annotated MP4 |
-| **Benchmark** | [benchmark_5_videos_no_skip.py](file:///D:/fight_detection_project/scripts/benchmark_5_videos_no_skip.py) | `yolo11n-pose.pt` | 5 test videos + BiGRU/BiLSTM | CSV report + dashboard |
+| **Step 2** | [step2_extract_keypoints_yolo.py](../../scripts/step2_extract_keypoints_yolo.py) | `yolo11n-pose.pt` | `raw_videos/` (1000 MP4) | `keypoints_YOLO_DATA/*.pkl` |
+| **Step 3** | [step3_candidate_selection_yolo.py](../../scripts/step3_candidate_selection_yolo.py) | — | `keypoints_YOLO_DATA/` | `candidates_old_V3/candidate_pairs.json` |
+| **Step 4** | [step4_feature_engineering_v2_fixed.py](../../scripts/step4_feature_engineering_v2_fixed.py) | — | candidates + keypoints | `best_new/` (X/y .npy) |
+| **Step 5** | [step5_train_final4_mix.py](../../scripts/step5_train_final4_mix.py) | — | `best_new/` | `fight_detection_final_BiGRU.keras` |
+| **Step 6** | [step6_inference.py](../../scripts/step6_inference.py) | `yolov8n-pose.pt` | วิดีโอ + BiGRU model | `output_result.mp4` |
+| **ทดสอบ** | [test_inference_video.py](../../scripts/test_inference_video.py) | `yolo11n-pose.pt` | วิดีโอ + BiGRU model | annotated MP4 |
+| **Benchmark** | [benchmark_5_videos_no_skip.py](../../scripts/benchmark_5_videos_no_skip.py) | `yolo11n-pose.pt` | 5 test videos + BiGRU/BiLSTM | CSV report + dashboard |

@@ -174,7 +174,7 @@ D:\fight_detection_project\
 
 | รายการ | รายละเอียด |
 |---|---|
-| **ไฟล์** | [step2_extract_keypoints_yolo.py](file:///D:/fight_detection_project/scripts/step2_extract_keypoints_yolo.py) (368 บรรทัด, 13.1 KB) |
+| **ไฟล์** | [step2_extract_keypoints_yolo.py](scripts/step2_extract_keypoints_yolo.py) (368 บรรทัด, 13.1 KB) |
 | **วัตถุประสงค์** | ดึง keypoints ท่าทาง 17 จุด (COCO) จากวิดีโอโดย crop bounding box แล้วรัน YOLO Pose แล้วแปลง coordinates กลับเป็น global normalized (0.0-1.0) |
 | **โมเดล** | `yolo11n-pose.pt` (GPU/CPU auto-detect) |
 | **Input** | วิดีโอจาก `data/raw_videos/` + tracking CSV จาก `data/processed/tracks/` |
@@ -219,8 +219,8 @@ D:\fight_detection_project\
 
 | รายการ | รายละเอียด |
 |---|---|
-| **ไฟล์ v1** | [step3_candidate_selection_yolo.py](file:///D:/fight_detection_project/scripts/step3_candidate_selection_yolo.py) (186 บรรทัด, 6.9 KB) |
-| **ไฟล์ v2** | [step3_candidate_selection_yolo2.py](file:///D:/fight_detection_project/scripts/step3_candidate_selection_yolo2.py) (197 บรรทัด, 7.7 KB) |
+| **ไฟล์ v1** | [step3_candidate_selection_yolo.py](scripts/step3_candidate_selection_yolo.py) (186 บรรทัด, 6.9 KB) |
+| **ไฟล์ v2** | [step3_candidate_selection_yolo2.py](scripts/step3_candidate_selection_yolo2.py) (197 บรรทัด, 7.7 KB) |
 | **วัตถุประสงค์** | จับคู่คนที่อยู่ใกล้กันและมีการ overlap เวลา ≥ 30 เฟรม |
 | **Input** | PKL จาก `data/processed/keypoints_YOLO_DATA/` |
 | **Output** | `candidate_pairs.json` |
@@ -248,7 +248,7 @@ D:\fight_detection_project\
 
 | รายการ | รายละเอียด |
 |---|---|
-| **ไฟล์** | [step3b_filter_top_pairs_new.py](file:///D:/fight_detection_project/scripts/step3b_filter_top_pairs_new.py) (98 บรรทัด, 4.0 KB) |
+| **ไฟล์** | [step3b_filter_top_pairs_new.py](scripts/step3b_filter_top_pairs_new.py) (98 บรรทัด, 4.0 KB) |
 | **วัตถุประสงค์** | กรองเหลือ Top-K คู่ที่ใกล้ที่สุดต่อวิดีโอ |
 | **Input** | `candidate_pairs.json` จาก step 3 |
 | **Output** | `candidate_pairs_filtered.json` + summary CSV |
@@ -259,7 +259,7 @@ D:\fight_detection_project\
 3. เก็บ Top-K ต่อวิดีโอ (default **K=5**)
 4. สร้าง summary CSV report
 
-**ไฟล์เสริม:** [step3b_visualize_candidates.py](file:///D:/fight_detection_project/scripts/step3b_visualize_candidates.py) (173 บรรทัด, 6.7 KB)
+**ไฟล์เสริม:** [step3b_visualize_candidates.py](scripts/step3b_visualize_candidates.py) (173 บรรทัด, 6.7 KB)
 - สุ่ม sample คู่ (max 20) → วาด 2D skeleton diagram (Person 1 สีฟ้า, Person 2 สีแดง)
 - วาด 12 limb connections, กรอง joints ที่ conf > 0.2
 - บันทึก PNG images
@@ -310,13 +310,13 @@ Output Shape = (num_windows, 64, 9)  หรือ  (num_windows, 64, 13)
 
 | ไฟล์ | ขนาด | Features | Active Filter | Video-Split | Input Source |
 |---|---|---|---|---|---|
-| [step4_feature_engineering_2.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_2.py) | 10.6 KB | 9 | ❌ | ❌ (random) | `candidates/` |
-| [step4_feature_engineering_v2_fixed.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed.py) | 7.0 KB | 9 | ❌ | ✅ | `candidates_old_V3/` |
-| [step4_feature_engineering_v2_NEWDATA.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_NEWDATA.py) | 10.3 KB | 9 | ✅ | ✅ | `candidates_old_data/` |
-| [step4_feature_engineering_v2_fixed_new_data.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed_new_data.py) | 9.2 KB | 9 | ❌ | ✅ | `candidates_LEATEST_V2/` |
-| [step4_feature_engineering_v2_fixed_old_data.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed_old_data.py) | 18.7 KB | 9 | ✅ | ✅ | `candidates_OLD_DATA_2/` |
-| [step4_feature_engineering_v2_new_fixed.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_new_fixed.py) | 10.4 KB | 9 | ✅ | ✅ | `candidates_LEATEST_V2/` |
-| [step4_feature_engineering_v3_advanced.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v3_advanced.py) | 10.8 KB | **13** | ❌ | ✅ | `candidates_LEATEST/` |
+| [step4_feature_engineering_2.py](scripts/step4_feature_engineering_2.py) | 10.6 KB | 9 | ❌ | ❌ (random) | `candidates/` |
+| [step4_feature_engineering_v2_fixed.py](scripts/step4_feature_engineering_v2_fixed.py) | 7.0 KB | 9 | ❌ | ✅ | `candidates_old_V3/` |
+| [step4_feature_engineering_v2_NEWDATA.py](scripts/step4_feature_engineering_v2_NEWDATA.py) | 10.3 KB | 9 | ✅ | ✅ | `candidates_old_data/` |
+| [step4_feature_engineering_v2_fixed_new_data.py](scripts/step4_feature_engineering_v2_fixed_new_data.py) | 9.2 KB | 9 | ❌ | ✅ | `candidates_LEATEST_V2/` |
+| [step4_feature_engineering_v2_fixed_old_data.py](scripts/step4_feature_engineering_v2_fixed_old_data.py) | 18.7 KB | 9 | ✅ | ✅ | `candidates_OLD_DATA_2/` |
+| [step4_feature_engineering_v2_new_fixed.py](scripts/step4_feature_engineering_v2_new_fixed.py) | 10.4 KB | 9 | ✅ | ✅ | `candidates_LEATEST_V2/` |
+| [step4_feature_engineering_v3_advanced.py](scripts/step4_feature_engineering_v3_advanced.py) | 10.8 KB | **13** | ❌ | ✅ | `candidates_LEATEST/` |
 
 > [!NOTE]
 > **Active Fight Filter** (`is_active_fight`): กรองหน้าต่างจากวิดีโอ fight ที่คนยืนนิ่ง (`max_vel < 1.5`) หรืออยู่ห่างกัน (`avg_dist > 400`) ออกไป
@@ -377,12 +377,12 @@ Input (64, 9)
 
 | ไฟล์ | ขนาด | Model Type | จุดเด่น | Input Dataset |
 |---|---|---|---|---|
-| [step5_train_model.py](file:///D:/fight_detection_project/scripts/step5_train_model.py) | 7.7 KB | BiGRU/BiLSTM | พื้นฐาน, single .npy, batch=64 | `FULL_DATA_step4_v2_olddata_NEW/` |
-| [step5_train_final.py](file:///D:/fight_detection_project/scripts/step5_train_final.py) | 10.2 KB | BiGRU/BiLSTM/Transformer | ROC curve + AUC, confusion matrix | `best_new/` |
-| [step5_train_final2.py](file:///D:/fight_detection_project/scripts/step5_train_final2.py) | 10.7 KB | BiGRU/BiLSTM | SpatialDropout1D + L2(0.001) | `FULL_DATA_step4_v2_olddata_NEW6/` |
-| [step5_train_final3.py](file:///D:/fight_detection_project/scripts/step5_train_final3.py) | 11.1 KB | BiGRU | Reduced hidden units (64→32→16) | `FULL_DATA_step4_v2_olddata_NEW/` |
-| [step5_train_final4_mix.py](file:///D:/fight_detection_project/scripts/step5_train_final4_mix.py) | 11.1 KB | BiGRU | **Auto class_weight** (balanced), L2(0.0001) | `best_new/` |
-| [step5_train_transformer.py](file:///D:/fight_detection_project/scripts/step5_train_transformer.py) | 7.9 KB | Transformer | 4 attention blocks, 4 heads | `features/` |
+| [step5_train_model.py](scripts/step5_train_model.py) | 7.7 KB | BiGRU/BiLSTM | พื้นฐาน, single .npy, batch=64 | `FULL_DATA_step4_v2_olddata_NEW/` |
+| [step5_train_final.py](scripts/step5_train_final.py) | 10.2 KB | BiGRU/BiLSTM/Transformer | ROC curve + AUC, confusion matrix | `best_new/` |
+| [step5_train_final2.py](scripts/step5_train_final2.py) | 10.7 KB | BiGRU/BiLSTM | SpatialDropout1D + L2(0.001) | `FULL_DATA_step4_v2_olddata_NEW6/` |
+| [step5_train_final3.py](scripts/step5_train_final3.py) | 11.1 KB | BiGRU | Reduced hidden units (64→32→16) | `FULL_DATA_step4_v2_olddata_NEW/` |
+| [step5_train_final4_mix.py](scripts/step5_train_final4_mix.py) | 11.1 KB | BiGRU | **Auto class_weight** (balanced), L2(0.0001) | `best_new/` |
+| [step5_train_transformer.py](scripts/step5_train_transformer.py) | 7.9 KB | Transformer | 4 attention blocks, 4 heads | `features/` |
 
 **Training Parameters (ค่าหลัก):**
 
@@ -410,7 +410,7 @@ Input (64, 9)
 
 | รายการ | รายละเอียด |
 |---|---|
-| **ไฟล์** | [step6_inference.py](file:///D:/fight_detection_project/scripts/step6_inference.py) (291 บรรทัด, 13.4 KB) |
+| **ไฟล์** | [step6_inference.py](scripts/step6_inference.py) (291 บรรทัด, 13.4 KB) |
 | **คลาสหลัก** | `FightDetector` |
 | **Input** | วิดีโอ (ไฟล์ หรือ webcam) |
 | **Output** | วิดีโอพร้อม overlay + OpenCV window แสดงผล real-time |
@@ -461,41 +461,41 @@ python step6_inference.py --video input.mp4 --model models/fight_detection_final
 
 | # | ไฟล์ | บรรทัด | ขนาด | คำอธิบาย |
 |---|---|---|---|---|
-| 2 | [step2_extract_keypoints_yolo.py](file:///D:/fight_detection_project/scripts/step2_extract_keypoints_yolo.py) | 368 | 13.1 KB | ดึง keypoints 17 จุดจากวิดีโอด้วย YOLO Pose + normalize + save PKL |
-| 3 | [step3_candidate_selection_yolo.py](file:///D:/fight_detection_project/scripts/step3_candidate_selection_yolo.py) | 186 | 6.9 KB | จับคู่คนใกล้กัน (proximity + temporal overlap ≥ 30 frames) |
-| 3' | [step3_candidate_selection_yolo2.py](file:///D:/fight_detection_project/scripts/step3_candidate_selection_yolo2.py) | 197 | 7.7 KB | v2: regex parsing + rglob + robust dict keys |
-| 3b | [step3b_filter_top_pairs_new.py](file:///D:/fight_detection_project/scripts/step3b_filter_top_pairs_new.py) | 98 | 4.0 KB | กรอง Top-K คู่ใกล้ที่สุด + กำจัด ghost IDs |
-| 3b' | [step3b_visualize_candidates.py](file:///D:/fight_detection_project/scripts/step3b_visualize_candidates.py) | 173 | 6.7 KB | วาด 2D skeleton diagram (12 limbs, 17 joints) |
-| 4 | [step4_feature_engineering_2.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_2.py) | 285 | 10.6 KB | 9 features + augmentation + random split |
-| 4a | [step4_feature_engineering_v2_fixed.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed.py) | 167 | 7.0 KB | 9 features + video-level split (clean) |
-| 4b | [step4_feature_engineering_v2_NEWDATA.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_NEWDATA.py) | 238 | 10.3 KB | 9 features + active fight filter + video split |
-| 4c | [step4_feature_engineering_v2_fixed_new_data.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed_new_data.py) | 208 | 9.2 KB | merge multi-track fragments + parse_keypoints |
-| 4d | [step4_feature_engineering_v2_fixed_old_data.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_fixed_old_data.py) | 434 | 18.7 KB | ครอบคลุมที่สุด: active filter + rglob + class ratio report |
-| 4e | [step4_feature_engineering_v2_new_fixed.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v2_new_fixed.py) | 238 | 10.4 KB | folder-based label + F_/N_ prefix rules |
-| 4f | [step4_feature_engineering_v3_advanced.py](file:///D:/fight_detection_project/scripts/step4_feature_engineering_v3_advanced.py) | 241 | 10.8 KB | **13 features**: +wrist-to-head, +ankle-to-hip |
-| 5 | [step5_train_final.py](file:///D:/fight_detection_project/scripts/step5_train_final.py) | 242 | 10.2 KB | BiGRU/BiLSTM/Transformer + ROC + AUC |
-| 5a | [step5_train_final2.py](file:///D:/fight_detection_project/scripts/step5_train_final2.py) | 258 | 10.7 KB | +SpatialDropout1D + L2(0.001) + param count |
-| 5b | [step5_train_final3.py](file:///D:/fight_detection_project/scripts/step5_train_final3.py) | 259 | 11.1 KB | Reduced hidden + fast LR decay |
-| 5c | [step5_train_final4_mix.py](file:///D:/fight_detection_project/scripts/step5_train_final4_mix.py) | 266 | 11.1 KB | Auto class_weight (balanced) + L2(0.0001) |
-| 5d | [step5_train_model.py](file:///D:/fight_detection_project/scripts/step5_train_model.py) | 227 | 7.7 KB | Basic: single .npy + BatchNorm + Dropout(0.3) |
-| 5e | [step5_train_transformer.py](file:///D:/fight_detection_project/scripts/step5_train_transformer.py) | 203 | 7.9 KB | Transformer: 4 blocks × 4 heads |
-| 6 | [step6_inference.py](file:///D:/fight_detection_project/scripts/step6_inference.py) | 291 | 13.4 KB | FightDetector class + real-time overlay + argparse |
+| 2 | [step2_extract_keypoints_yolo.py](scripts/step2_extract_keypoints_yolo.py) | 368 | 13.1 KB | ดึง keypoints 17 จุดจากวิดีโอด้วย YOLO Pose + normalize + save PKL |
+| 3 | [step3_candidate_selection_yolo.py](scripts/step3_candidate_selection_yolo.py) | 186 | 6.9 KB | จับคู่คนใกล้กัน (proximity + temporal overlap ≥ 30 frames) |
+| 3' | [step3_candidate_selection_yolo2.py](scripts/step3_candidate_selection_yolo2.py) | 197 | 7.7 KB | v2: regex parsing + rglob + robust dict keys |
+| 3b | [step3b_filter_top_pairs_new.py](scripts/step3b_filter_top_pairs_new.py) | 98 | 4.0 KB | กรอง Top-K คู่ใกล้ที่สุด + กำจัด ghost IDs |
+| 3b' | [step3b_visualize_candidates.py](scripts/step3b_visualize_candidates.py) | 173 | 6.7 KB | วาด 2D skeleton diagram (12 limbs, 17 joints) |
+| 4 | [step4_feature_engineering_2.py](scripts/step4_feature_engineering_2.py) | 285 | 10.6 KB | 9 features + augmentation + random split |
+| 4a | [step4_feature_engineering_v2_fixed.py](scripts/step4_feature_engineering_v2_fixed.py) | 167 | 7.0 KB | 9 features + video-level split (clean) |
+| 4b | [step4_feature_engineering_v2_NEWDATA.py](scripts/step4_feature_engineering_v2_NEWDATA.py) | 238 | 10.3 KB | 9 features + active fight filter + video split |
+| 4c | [step4_feature_engineering_v2_fixed_new_data.py](scripts/step4_feature_engineering_v2_fixed_new_data.py) | 208 | 9.2 KB | merge multi-track fragments + parse_keypoints |
+| 4d | [step4_feature_engineering_v2_fixed_old_data.py](scripts/step4_feature_engineering_v2_fixed_old_data.py) | 434 | 18.7 KB | ครอบคลุมที่สุด: active filter + rglob + class ratio report |
+| 4e | [step4_feature_engineering_v2_new_fixed.py](scripts/step4_feature_engineering_v2_new_fixed.py) | 238 | 10.4 KB | folder-based label + F_/N_ prefix rules |
+| 4f | [step4_feature_engineering_v3_advanced.py](scripts/step4_feature_engineering_v3_advanced.py) | 241 | 10.8 KB | **13 features**: +wrist-to-head, +ankle-to-hip |
+| 5 | [step5_train_final.py](scripts/step5_train_final.py) | 242 | 10.2 KB | BiGRU/BiLSTM/Transformer + ROC + AUC |
+| 5a | [step5_train_final2.py](scripts/step5_train_final2.py) | 258 | 10.7 KB | +SpatialDropout1D + L2(0.001) + param count |
+| 5b | [step5_train_final3.py](scripts/step5_train_final3.py) | 259 | 11.1 KB | Reduced hidden + fast LR decay |
+| 5c | [step5_train_final4_mix.py](scripts/step5_train_final4_mix.py) | 266 | 11.1 KB | Auto class_weight (balanced) + L2(0.0001) |
+| 5d | [step5_train_model.py](scripts/step5_train_model.py) | 227 | 7.7 KB | Basic: single .npy + BatchNorm + Dropout(0.3) |
+| 5e | [step5_train_transformer.py](scripts/step5_train_transformer.py) | 203 | 7.9 KB | Transformer: 4 blocks × 4 heads |
+| 6 | [step6_inference.py](scripts/step6_inference.py) | 291 | 13.4 KB | FightDetector class + real-time overlay + argparse |
 
 ### Utility Scripts
 
 | ไฟล์ | ขนาด | คำอธิบาย |
 |---|---|---|
-| [benchmark_5_videos_no_skip.py](file:///D:/fight_detection_project/scripts/benchmark_5_videos_no_skip.py) | 9.9 KB | Benchmark BiGRU vs BiLSTM บน 5 วิดีโอ (FPS, latency, confidence) + dashboard overlay + CSV report |
-| [test_inference_video.py](file:///D:/fight_detection_project/scripts/test_inference_video.py) | 6.7 KB | Single video inference: YOLO + ByteTrack + centroid + 9 features + BiGRU → annotated MP4 |
-| [check_balance.py](file:///D:/fight_detection_project/scripts/check_balance.py) | 0.8 KB | ตรวจสมดุล Normal/Fight ใน y_train/y_val/y_test.npy |
-| [check_data_step4.py](file:///D:/fight_detection_project/scripts/check_data_step4.py) | 3.0 KB | ตรวจ tensor shapes, class distributions, raw feature values |
-| [check_labels.py](file:///D:/fight_detection_project/scripts/check_labels.py) | 2.5 KB | ตรวจ automated labeling rules (keyword matching) กับ candidate pairs |
-| [check_pkl.py](file:///D:/fight_detection_project/scripts/check_pkl.py) | 2.2 KB | ตรวจ PKL: frame count, coordinate bounds [0,1], conf values, bbox |
-| [convert_all_datasets.py](file:///D:/fight_detection_project/scripts/convert_all_datasets.py) | 7.0 KB | แปลง CSV → PKL (multi-source: CCTV, Kranok, RWF) + auto-normalize + min 10 frames |
-| [convert_old_to_new_format.py](file:///D:/fight_detection_project/scripts/convert_old_to_new_format.py) | 4.1 KB | แปลง legacy multi-person PKL → single-track YOLO-style PKL + bbox-relative normalization |
-| [rename_keypoints.py](file:///D:/fight_detection_project/scripts/rename_keypoints.py) | 3.7 KB | Batch rename PKL files (เพิ่ม prefix fight_/normal_) + CSV log |
-| [rename_shadowbox.py](file:///D:/fight_detection_project/scripts/rename_shadowbox.py) | 2.8 KB | แก้ไข mislabeled shadowbox files (N → normal_UBI) |
-| [undo_rename.py](file:///D:/fight_detection_project/scripts/undo_rename.py) | 3.3 KB | ย้อนกลับการ rename (อ่าน CSV log → reverse LIFO) |
+| [benchmark_5_videos_no_skip.py](scripts/benchmark_5_videos_no_skip.py) | 9.9 KB | Benchmark BiGRU vs BiLSTM บน 5 วิดีโอ (FPS, latency, confidence) + dashboard overlay + CSV report |
+| [test_inference_video.py](scripts/test_inference_video.py) | 6.7 KB | Single video inference: YOLO + ByteTrack + centroid + 9 features + BiGRU → annotated MP4 |
+| [check_balance.py](scripts/check_balance.py) | 0.8 KB | ตรวจสมดุล Normal/Fight ใน y_train/y_val/y_test.npy |
+| [check_data_step4.py](scripts/check_data_step4.py) | 3.0 KB | ตรวจ tensor shapes, class distributions, raw feature values |
+| [check_labels.py](scripts/check_labels.py) | 2.5 KB | ตรวจ automated labeling rules (keyword matching) กับ candidate pairs |
+| [check_pkl.py](scripts/check_pkl.py) | 2.2 KB | ตรวจ PKL: frame count, coordinate bounds [0,1], conf values, bbox |
+| [convert_all_datasets.py](scripts/convert_all_datasets.py) | 7.0 KB | แปลง CSV → PKL (multi-source: CCTV, Kranok, RWF) + auto-normalize + min 10 frames |
+| [convert_old_to_new_format.py](scripts/convert_old_to_new_format.py) | 4.1 KB | แปลง legacy multi-person PKL → single-track YOLO-style PKL + bbox-relative normalization |
+| [rename_keypoints.py](scripts/rename_keypoints.py) | 3.7 KB | Batch rename PKL files (เพิ่ม prefix fight_/normal_) + CSV log |
+| [rename_shadowbox.py](scripts/rename_shadowbox.py) | 2.8 KB | แก้ไข mislabeled shadowbox files (N → normal_UBI) |
+| [undo_rename.py](scripts/undo_rename.py) | 3.3 KB | ย้อนกลับการ rename (อ่าน CSV log → reverse LIFO) |
 
 ---
 
@@ -673,7 +673,7 @@ flowchart TD
 
 ### Benchmark
 
-[benchmark_5_videos_no_skip.py](file:///D:/fight_detection_project/scripts/benchmark_5_videos_no_skip.py) ทำ:
+[benchmark_5_videos_no_skip.py](scripts/benchmark_5_videos_no_skip.py) ทำ:
 1. ตรวจ GPU availability (PyTorch CUDA + TensorFlow)
 2. รัน inference ทุกเฟรม (ไม่ skip) ด้วย BiGRU + BiLSTM
 3. Rolling 64-frame buffer per track → direct tensor inference
