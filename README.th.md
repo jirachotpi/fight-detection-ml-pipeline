@@ -170,5 +170,8 @@
 - ทดลองใช้งานหน้าเว็บแดชบอร์ด: [fight-detection-dashboard.vercel.app](https://fight-detection-dashboard.vercel.app/)
 - Repository ระบบเว็บแอปพลิเคชัน: [fight-detection-dashboard](https://github.com/jirachotpi/fight-detection-dashboard)
 
-> **Copyright © 2026 Jirachot Pimpalia. All rights reserved.**  
-> Repository นี้เผยแพร่เพื่อใช้ในการ **นำเสนอผลงาน (Portfolio), การประเมินทักษะทางเทคนิค และการตรวจสอบทางวิชาการเท่านั้น** ไม่อนุญาตให้นำไปคัดลอก ใช้ในเชิงพาณิชย์ หรือเผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร
+> **Copyright © 2026 Jirachot Pimpalia** ซอร์สโค้ดเผยแพร่ภายใต้ [MIT License](LICENSE)
+>
+> MIT License ครอบคลุมเฉพาะโค้ด:
+> * **ไฟล์โมเดล** (`models/fight_detection_final_BiGRU.keras`) เทรนจากชุดข้อมูลวิจัย (UBI-Fights, CCTV-Fights, RWF-2000, Kranok-NV) ซึ่งส่วนใหญ่อนุญาตให้ใช้เพื่อการวิจัยเท่านั้น จึงใช้ไฟล์โมเดลได้เพื่อการวิจัยและการศึกษา และต้องทำตามเงื่อนไขของแต่ละชุดข้อมูล
+> * **YOLO11-Pose** มาจาก [Ultralytics](https://github.com/ultralytics/ultralytics) ซึ่งใช้ license AGPL-3.0 ซอฟต์แวร์ที่รัน YOLO ต้องทำตามเงื่อนไข AGPL-3.0 ด้วย (หรือซื้อ Ultralytics Enterprise license)
