@@ -99,22 +99,22 @@
 ### 📁 6. บัญชีทรัพยากรและไฟล์ที่ใช้ในการทดลอง (Reproducibility Assets)
 
 1. **สคริปต์สำหรับการสกัดและการทดลอง (Scripts):**
-   - สกัด Joint Angles: [`scripts/step4_extract_kwanloo_joint_angles.py`](file:///D:/fight_detection_project/scripts/step4_extract_kwanloo_joint_angles.py)
-   - เทรน BiGRU & LSTM-DNN: [`scripts/step5_train_kwanloo_joint_angles.py`](file:///D:/fight_detection_project/scripts/step5_train_kwanloo_joint_angles.py)
-   - เทรน Pure Dense DNN: [`scripts/step5_train_kwanloo_pure_dense_dnn.py`](file:///D:/fight_detection_project/scripts/step5_train_kwanloo_pure_dense_dnn.py)
-   - เทรน Frame-Level Dense DNN: [`scripts/step5_train_kwanloo_frame_level_dense_dnn.py`](file:///D:/fight_detection_project/scripts/step5_train_kwanloo_frame_level_dense_dnn.py)
-   - สร้างรายงานสรุป: [`scripts/generate_feature_comparison_report.py`](file:///D:/fight_detection_project/scripts/generate_feature_comparison_report.py)
+   - สกัด Joint Angles: [`scripts/step4_extract_kwanloo_joint_angles.py`](../scripts/step4_extract_kwanloo_joint_angles.py)
+   - เทรน BiGRU & LSTM-DNN: [`scripts/step5_train_kwanloo_joint_angles.py`](../scripts/step5_train_kwanloo_joint_angles.py)
+   - เทรน Pure Dense DNN: [`scripts/step5_train_kwanloo_pure_dense_dnn.py`](../scripts/step5_train_kwanloo_pure_dense_dnn.py)
+   - เทรน Frame-Level Dense DNN: [`scripts/step5_train_kwanloo_frame_level_dense_dnn.py`](../scripts/step5_train_kwanloo_frame_level_dense_dnn.py)
+   - สร้างรายงานสรุป: [`scripts/generate_feature_comparison_report.py`](../scripts/generate_feature_comparison_report.py)
 
 2. **ไฟล์แบบจำลองที่ผ่านการฝึกฝน (Trained Models):**
-   - Proposed Model: [`models/fight_detection_final_BiGRU_20260312_011611_leatest.keras`](file:///D:/fight_detection_project/models/fight_detection_final_BiGRU_20260312_011611_leatest.keras)
-   - Joint Angles BiGRU: [`models/fight_detection_kwanloo_joint_angles_BiGRU.keras`](file:///D:/fight_detection_project/models/fight_detection_kwanloo_joint_angles_BiGRU.keras)
-   - Joint Angles Frame Dense: [`models/fight_detection_kwanloo_joint_angles_Frame_Dense_DNN.keras`](file:///D:/fight_detection_project/models/fight_detection_kwanloo_joint_angles_Frame_Dense_DNN.keras)
-   - Joint Angles Pure Dense: [`models/fight_detection_kwanloo_joint_angles_Pure_Dense_DNN.keras`](file:///D:/fight_detection_project/models/fight_detection_kwanloo_joint_angles_Pure_Dense_DNN.keras)
-   - Joint Angles LSTM-DNN: [`models/fight_detection_kwanloo_joint_angles_LSTM_DNN.keras`](file:///D:/fight_detection_project/models/fight_detection_kwanloo_joint_angles_LSTM_DNN.keras)
+   - Proposed Model: `models/fight_detection_final_BiGRU_20260312_011611_leatest.keras`
+   - Joint Angles BiGRU: `models/fight_detection_kwanloo_joint_angles_BiGRU.keras`
+   - Joint Angles Frame Dense: `models/fight_detection_kwanloo_joint_angles_Frame_Dense_DNN.keras`
+   - Joint Angles Pure Dense: `models/fight_detection_kwanloo_joint_angles_Pure_Dense_DNN.keras`
+   - Joint Angles LSTM-DNN: `models/fight_detection_kwanloo_joint_angles_LSTM_DNN.keras`
 
 3. **รายงานผลการประเมินรายแบบจำลอง (Detailed Reports):**
-   - Proposed Report: [`reports/Final_BiGRU_20260312_011611_best_leatest/evaluation_report.txt`](file:///D:/fight_detection_project/reports/Final_BiGRU_20260312_011611_best_leatest/evaluation_report.txt)
-   - BiGRU Report: [`reports/benchmark_kwanloo_joint_angles/BiGRU/evaluation_report.txt`](file:///D:/fight_detection_project/reports/benchmark_kwanloo_joint_angles/BiGRU/evaluation_report.txt)
-   - Frame Dense Report: [`reports/benchmark_kwanloo_joint_angles/Frame_Dense_DNN/evaluation_report.txt`](file:///D:/fight_detection_project/reports/benchmark_kwanloo_joint_angles/Frame_Dense_DNN/evaluation_report.txt)
-   - Pure Dense Report: [`reports/benchmark_kwanloo_joint_angles/Pure_Dense_DNN/evaluation_report.txt`](file:///D:/fight_detection_project/reports/benchmark_kwanloo_joint_angles/Pure_Dense_DNN/evaluation_report.txt)
-   - LSTM-DNN Report: [`reports/benchmark_kwanloo_joint_angles/LSTM_DNN/evaluation_report.txt`](file:///D:/fight_detection_project/reports/benchmark_kwanloo_joint_angles/LSTM_DNN/evaluation_report.txt)
+   - Proposed Report: `reports/Final_BiGRU_20260312_011611_best_leatest/evaluation_report.txt`
+   - BiGRU Report: [`reports/benchmark_kwanloo_joint_angles/BiGRU/evaluation_report.txt`](benchmark_kwanloo_joint_angles/BiGRU/evaluation_report.txt)
+   - Frame Dense Report: [`reports/benchmark_kwanloo_joint_angles/Frame_Dense_DNN/evaluation_report.txt`](benchmark_kwanloo_joint_angles/Frame_Dense_DNN/evaluation_report.txt)
+   - Pure Dense Report: [`reports/benchmark_kwanloo_joint_angles/Pure_Dense_DNN/evaluation_report.txt`](benchmark_kwanloo_joint_angles/Pure_Dense_DNN/evaluation_report.txt)
+   - LSTM-DNN Report: [`reports/benchmark_kwanloo_joint_angles/LSTM_DNN/evaluation_report.txt`](benchmark_kwanloo_joint_angles/LSTM_DNN/evaluation_report.txt)
