@@ -1,4 +1,5 @@
 {
+  "auc_roc": 0.9762713584388125,
   "threshold_sweep": [
     {
       "threshold": 0.2,
@@ -81,45 +82,75 @@
   "smoothing_filters": [
     {
       "strategy": "Raw Window (No Filter)",
+      "mode": "raw",
       "accuracy": 0.950804998546934,
       "f1": 0.8062271062271062,
       "recall": 0.8272881037398985,
       "precision": 0.7862118235399178
     },
     {
-      "strategy": "Moving Average (W=3)",
-      "accuracy": 0.9612205754141238,
-      "f1": 0.8443303779748017,
-      "recall": 0.8501221574891937,
-      "precision": 0.8386169818316648
+      "strategy": "Moving Average causal (W=3)",
+      "mode": "causal",
+      "accuracy": 0.9586399302528334,
+      "f1": 0.8352625243078062,
+      "recall": 0.8475850404059387,
+      "precision": 0.8232931726907631
     },
     {
-      "strategy": "Moving Average (W=5)",
-      "accuracy": 0.966788724208079,
-      "f1": 0.8649747152511933,
-      "recall": 0.8598947566246946,
-      "precision": 0.8701150518208615
+      "strategy": "Moving Average causal (W=5)",
+      "mode": "causal",
+      "accuracy": 0.961929671607091,
+      "f1": 0.8470269512821711,
+      "recall": 0.85200150347679,
+      "precision": 0.8421101513885019
     },
     {
-      "strategy": "Moving Average (W=7)",
-      "accuracy": 0.9703923278116826,
-      "f1": 0.8787547008140144,
-      "recall": 0.8673181732757,
-      "precision": 0.8904968644476604
+      "strategy": "Moving Average causal (W=7)",
+      "mode": "causal",
+      "accuracy": 0.9641383318802673,
+      "f1": 0.8548849898866362,
+      "recall": 0.8538808494643864,
+      "precision": 0.8558914947725346
+    },
+    {
+      "strategy": "Moving Average centered (W=3)",
+      "mode": "centered",
+      "accuracy": 0.9596396396396396,
+      "f1": 0.8375292466073936,
+      "recall": 0.8409133621499718,
+      "precision": 0.83417225950783
+    },
+    {
+      "strategy": "Moving Average centered (W=5)",
+      "mode": "centered",
+      "accuracy": 0.9628828828828829,
+      "f1": 0.849052143903938,
+      "recall": 0.8438263484307461,
+      "precision": 0.854343069165636
+    },
+    {
+      "strategy": "Moving Average centered (W=7)",
+      "mode": "centered",
+      "accuracy": 0.9658238884045336,
+      "f1": 0.8598130841121495,
+      "recall": 0.8472091712084194,
+      "precision": 0.8727976766698935
     },
     {
       "strategy": "Consecutive-K (K=2)",
-      "accuracy": 0.9566056378959604,
-      "f1": 0.8138433152146811,
-      "recall": 0.7667731629392971,
-      "precision": 0.8670704494740198
+      "mode": "causal",
+      "accuracy": 0.9193490264458006,
+      "f1": 0.5754497613511198,
+      "recall": 0.441834241683894,
+      "precision": 0.8249122807017544
     },
     {
       "strategy": "Consecutive-K (K=3)",
-      "accuracy": 0.9565707643126998,
-      "f1": 0.8036784025223331,
-      "recall": 0.7185679383574516,
-      "precision": 0.9116595135908441
+      "mode": "causal",
+      "accuracy": 0.9037489102005231,
+      "f1": 0.40190696330540304,
+      "recall": 0.26141702687464763,
+      "precision": 0.8688319800124922
     }
   ]
 }

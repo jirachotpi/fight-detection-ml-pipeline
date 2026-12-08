@@ -136,11 +136,14 @@
 | ฟิลเตอร์กรองสัญญาณ (Filter Strategy) | Accuracy | F1 (Fight) | Recall | Precision |
 |---|:---:|:---:|:---:|:---:|
 | **Raw Window (No Filter)** | 95.08% | 0.8062 | 0.8273 | 0.7862 |
-| **Moving Average (W=3)** | 96.12% | 0.8443 | 0.8501 | 0.8386 |
-| **Moving Average (W=5)** | 96.68% | 0.8650 | 0.8599 | 0.8701 |
-| **Moving Average (W=7)** | 97.04% | 0.8788 | 0.8673 | 0.8905 |
-| **Consecutive-K (K=2)** | 95.66% | 0.8138 | 0.7668 | 0.8671 |
-| **Consecutive-K (K=3)** | 95.66% | 0.8037 | 0.7186 | 0.9117 |
+| **Moving Average causal (W=3)** | 95.86% | 0.8353 | 0.8476 | 0.8233 |
+| **Moving Average causal (W=5)** | 96.19% | 0.8470 | 0.8520 | 0.8421 |
+| **Moving Average causal (W=7)** | 96.41% | 0.8549 | 0.8539 | 0.8559 |
+| **Moving Average centered (W=3)** | 95.96% | 0.8375 | 0.8409 | 0.8342 |
+| **Moving Average centered (W=5)** | 96.29% | 0.8491 | 0.8438 | 0.8543 |
+| **Moving Average centered (W=7)** | 96.58% | 0.8598 | 0.8472 | 0.8728 |
+| **Consecutive-K (K=2)** | 91.93% | 0.5754 | 0.4418 | 0.8249 |
+| **Consecutive-K (K=3)** | 90.37% | 0.4019 | 0.2614 | 0.8688 |
 
 ---
 

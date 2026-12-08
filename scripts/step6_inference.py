@@ -1,291 +1,249 @@
 # scripts/step6_inference.py
 # =====================================================
-# Step 6: Universal Real-time Fight Detection 🎥
-# Support: BiGRU / BiLSTM / Transformer
+# Step 6: Fight detection on a video file or camera
+#
+# Builds the input exactly like the training data (step 2 + step 4):
+#   - YOLO11-Pose + ByteTrack, keypoints divided by frame width/height (0-1)
+#   - torso centroid = mean of shoulders and hips (COCO 5, 6, 11, 12)
+#   - each pair uses only frames where BOTH people were tracked
+#   - 64-frame windows, a new prediction every 32 frames (training stride)
+#   - optional causal moving average over the last W window scores of the
+#     same pair (W=7 gives the 96.79% / F1 0.8702 result in the README)
+#
+# Usage:
+#   python scripts/step6_inference.py --video path/to/video.mp4
+#   python scripts/step6_inference.py --video 0                 # webcam
+#   python scripts/step6_inference.py --video clip.mp4 --no-show --output out.mp4
 # =====================================================
+
+import argparse
+import os
+import sys
+from collections import deque
 
 import cv2
 import numpy as np
-import tensorflow as tf
-from ultralytics import YOLO
-from collections import deque
-import argparse
-import os
-import time
 
-# =====================================================
-# ⚙️ Configuration
-# =====================================================
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+import tensorflow as tf  # noqa: E402
+from ultralytics import YOLO  # noqa: E402
 
-# ค่าเริ่มต้น (สามารถเปลี่ยนตอนรันคำสั่งได้)
-DEFAULT_MODEL_PATH = "models/fight_detection_final_Transformer.keras" # หรือ BiGRU/BiLSTM
-YOLO_MODEL = "yolov8n-pose.pt" # ใช้ Nano model เพื่อความเร็ว
+DEFAULT_MODEL_PATH = "models/fight_detection_final_BiGRU.keras"
+DEFAULT_YOLO = "yolo11n-pose.pt"
 
-# พารามิเตอร์ระบบ (ต้องตรงกับตอนเทรน Step 4 เป๊ะๆ)
-SEQUENCE_LENGTH = 64    # จำนวนเฟรมย้อนหลัง
-NUM_FEATURES = 9        # จำนวนฟีเจอร์ (Physics 9 ตัว)
-CONF_THRESHOLD = 0.50   # เกณฑ์ตัดสิน (เกิน 50% = ตีกัน)
-SKIP_FRAME = 1          # ลดภาระเครื่อง: ประมวลผลทุกๆ 1 เฟรม (1=ทำทุกเฟรม)
+SEQUENCE_LENGTH = 64   # frames per window (training value)
+STRIDE = 32            # frames between predictions (training value)
+NUM_FEATURES = 9
+TORSO_KEYPOINTS = [5, 6, 11, 12]
+PAIR_DISTANCE_FACTOR = 2.5   # pair two people only if centroids are closer than 2.5 x person height
 
-# การแสดงผล
-COLOR_NORMAL = (0, 255, 0)      # สีเขียว
-COLOR_FIGHT = (0, 0, 255)       # สีแดง
-COLOR_WAIT = (0, 255, 255)      # สีเหลือง
+COLOR_NORMAL = (0, 200, 0)
+COLOR_FIGHT = (0, 0, 255)
+COLOR_WAIT = (0, 200, 255)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
-# =====================================================
-# 🛠️ Physics Feature Engine (Core Logic)
-# =====================================================
 
-def get_centroid(keypoints_xy):
-    """คำนวณจุดศูนย์กลางตัวคน (Centroid)"""
-    pts = keypoints_xy # Shape: (N, 2)
-    
-    # Priority 1: ใช้ไหล่ (5,6) และ สะโพก (11,12) มาหาจุดกลางลำตัว
-    target_indices = [5, 6, 11, 12]
-    valid_pts = []
-    
-    for idx in target_indices:
-        if idx < len(pts) and not np.all(pts[idx] == 0):
-            valid_pts.append(pts[idx])
-            
-    if len(valid_pts) > 0: 
-        return np.mean(valid_pts, axis=0)
-    
-    # Priority 2: ถ้าไม่เห็นไหล่/สะโพก ให้ใช้จุดทั้งหมดที่มี
-    valid_all = pts[~np.all(pts == 0, axis=1)]
-    if len(valid_all) > 0: 
-        return np.mean(valid_all, axis=0)
-        
-    # Fallback: คืนค่า 0 ถ้าไม่เห็นอะไรเลย
-    return np.array([0.0, 0.0])
+def torso_centroid(kp_xy_norm):
+    """Mean of shoulders and hips; falls back to all detected keypoints.
 
-def compute_physics_features(centroids_seq_a, centroids_seq_b):
+    Keypoints that are not visible (confidence < 0.5) are set to (0, 0) by the caller and ignored.
+    Returns None when no keypoint is visible.
     """
-    คำนวณ 9 Features ฟิสิกส์จากลำดับการเคลื่อนที่
-    Input: (64, 2) ของคน A และ B
-    Output: Tensor (1, 64, 9) พร้อมเข้าโมเดล
-    """
-    
-    def get_physics(centroids):
-        # 1. Velocity (ความเร็ว)
-        diff = np.diff(centroids, axis=0) # ลดลง 1 เฟรม
-        diff = np.vstack([np.array([[0.0, 0.0]]), diff]) # เติม 0 ข้างหน้าให้ครบ
-        
-        vel = np.linalg.norm(diff, axis=1) # ขนาดความเร็ว
-        direction = np.arctan2(diff[:, 1], diff[:, 0]) # ทิศทาง (Radian)
-        
-        # 2. Acceleration (ความเร่ง)
-        acc = np.concatenate(([0.0], np.diff(vel))) # ดิฟความเร็ว
-        
+    pts = np.asarray(kp_xy_norm, dtype=np.float64)
+    visible = ~np.all(pts == 0, axis=1)
+    torso = [pts[i] for i in TORSO_KEYPOINTS if i < len(pts) and visible[i]]
+    if torso:
+        return np.mean(torso, axis=0)
+    if visible.any():
+        return pts[visible].mean(axis=0)
+    return None
+
+
+def physics_features(centroids_a, centroids_b):
+    """Same 9 features as step4_feature_engineering_v2_NEWDATA.compute_features."""
+    def per_person(c):
+        diff = np.vstack([[0.0, 0.0], np.diff(c, axis=0)])
+        vel = np.linalg.norm(diff, axis=1)
+        direction = np.arctan2(diff[:, 1], diff[:, 0])
+        acc = np.concatenate(([0.0], np.diff(vel)))
         return vel, acc, direction
 
-    # คำนวณแยกรายบุคคล
-    vel_a, acc_a, dir_a = get_physics(centroids_seq_a)
-    vel_b, acc_b, dir_b = get_physics(centroids_seq_b)
-    
-    # 3. Interaction Features (ความสัมพันธ์)
-    # ระยะห่าง (Distance)
-    dist = np.linalg.norm(centroids_seq_a - centroids_seq_b, axis=1)
-    
-    # การเปลี่ยนแปลงระยะห่าง (Approach Velocity)
+    v_a, a_a, d_a = per_person(centroids_a)
+    v_b, a_b, d_b = per_person(centroids_b)
+    dist = np.linalg.norm(centroids_a - centroids_b, axis=1)
     dist_change = np.concatenate(([0.0], np.diff(dist)))
-    approach_vel = -dist_change # ค่าบวก = วิ่งเข้าหากัน
-    
-    # รวมร่าง 9 Features
-    # Shape: (64, 9)
-    features = np.stack([
-        vel_a, acc_a, dir_a,
-        vel_b, acc_b, dir_b,
-        dist, dist_change, approach_vel
-    ], axis=1)
-    
-    # เพิ่มมิติ Batch size เป็น (1, 64, 9)
-    return np.expand_dims(features, axis=0)
+    return np.stack([v_a, a_a, d_a, v_b, a_b, d_b, dist, dist_change, -dist_change], axis=1)
 
-# =====================================================
-# 🚀 AI Detector Class
-# =====================================================
+
+class PairState:
+    def __init__(self, smooth_window):
+        self.centroids = deque(maxlen=SEQUENCE_LENGTH)   # (centroid_a, centroid_b) on shared frames
+        self.frames_since_pred = 0
+        self.scores = deque(maxlen=max(1, smooth_window))
+        self.last_seen = 0
+
+    @property
+    def smoothed(self):
+        return float(np.mean(self.scores)) if self.scores else None
+
 
 class FightDetector:
-    def __init__(self, video_path, model_path, output_path):
-        self.video_path = video_path
-        self.output_path = output_path
-        self.model_path = model_path
-        
-        print(f"⚡ Initializing System...")
-        print(f"   - Loading Fight Model: {model_path}")
-        
-        # 1. Load Fight Model (Universal)
-        try:
-            self.fight_model = tf.keras.models.load_model(model_path)
-            print("   ✅ Model loaded successfully!")
-        except Exception as e:
-            print(f"   ❌ Error loading model: {e}")
-            print("      (Tip: Ensure you are using the .keras file from Step 5)")
-            exit()
+    def __init__(self, model_path, yolo_path, threshold, smooth_window, stride):
+        print(f"Loading fight model: {model_path}")
+        self.model = tf.keras.models.load_model(model_path)
+        print(f"Loading pose model:  {yolo_path}")
+        self.yolo = YOLO(yolo_path)
+        self.threshold = threshold
+        self.smooth_window = smooth_window
+        self.stride = stride
+        self.pairs = {}
+        self.frame_idx = 0
 
-        # 2. Load YOLO
-        print(f"   - Loading YOLO: {YOLO_MODEL}")
-        self.yolo_model = YOLO(YOLO_MODEL)
-        
-        # 3. Memory Setup
-        # เก็บประวัติการเคลื่อนที่ของแต่ละ ID: { track_id: deque([(x,y), ...]) }
-        self.track_history = {} 
-        
-        # เก็บสถานะการตีกันเพื่อโชว์ผลค้างไว้แป๊บนึง (Debounce)
-        self.fight_status = {} # { pair_key: frames_left }
+    def _people(self, result, width, height):
+        people = {}
+        if result.boxes is None or result.boxes.id is None or result.keypoints is None:
+            return people
+        boxes = result.boxes.xyxy.cpu().numpy()
+        ids = result.boxes.id.int().cpu().numpy()
+        kps = result.keypoints.data.cpu().numpy()        # (N, 17, 3): pixels + confidence
+        for box, tid, kp in zip(boxes, ids, kps):
+            kp_norm = kp[:, :2] / np.array([width, height], dtype=np.float64)
+            kp_norm[(kp[:, 2] < 0.5) | np.all(kp[:, :2] == 0, axis=1)] = 0.0   # not visible
+            c = torso_centroid(kp_norm)
+            if c is None:
+                continue
+            people[int(tid)] = {"box": box, "centroid": c,
+                                "height": (box[3] - box[1]) / height}
+        return people
 
-    def process_video(self):
-        cap = cv2.VideoCapture(self.video_path)
-        if not cap.isOpened():
-            print(f"❌ Cannot open video: {self.video_path}")
-            return
+    def step(self, frame):
+        """Process one frame. Returns (people, alerts) where alerts maps pair -> score."""
+        self.frame_idx += 1
+        height, width = frame.shape[:2]
+        result = self.yolo.track(frame, persist=True, verbose=False, tracker="bytetrack.yaml")[0]
+        people = self._people(result, width, height)
 
-        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        fps = int(cap.get(cv2.CAP_PROP_FPS))
-        
-        # Setup Video Writer
-        writer = None
-        if self.output_path:
-            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-            writer = cv2.VideoWriter(self.output_path, fourcc, fps, (width, height))
-            print(f"   - Output will be saved to: {self.output_path}")
+        ids = sorted(people)
+        due = []
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                a, b = people[ids[i]], people[ids[j]]
+                key = (ids[i], ids[j])
+                state = self.pairs.get(key)
+                close = np.linalg.norm(a["centroid"] - b["centroid"]) <= \
+                    PAIR_DISTANCE_FACTOR * max(a["height"], b["height"])
+                if state is None and not close:
+                    continue
+                if state is None:
+                    state = self.pairs[key] = PairState(self.smooth_window)
+                state.centroids.append((a["centroid"], b["centroid"]))
+                state.last_seen = self.frame_idx
+                state.frames_since_pred += 1
+                if len(state.centroids) == SEQUENCE_LENGTH and \
+                        (not state.scores or state.frames_since_pred >= self.stride):
+                    due.append(key)
 
-        print("\n▶️  Start Inference... (Press 'q' to stop)")
-        
-        frame_idx = 0
-        while True:
-            ret, frame = cap.read()
-            if not ret: break
-            
-            frame_idx += 1
-            if frame_idx % SKIP_FRAME != 0:
-                continue # ข้ามเฟรมเพื่อความเร็ว
+        if due:
+            batch = np.stack([
+                physics_features(np.array([c[0] for c in self.pairs[k].centroids]),
+                                 np.array([c[1] for c in self.pairs[k].centroids]))
+                for k in due
+            ]).astype(np.float32)
+            probs = self.model(batch, training=False).numpy().reshape(-1)
+            for k, p in zip(due, probs):
+                self.pairs[k].scores.append(float(p))
+                self.pairs[k].frames_since_pred = 0
 
-            # --- 1. YOLO Tracking ---
-            results = self.yolo_model.track(frame, persist=True, verbose=False)[0]
-            
-            current_frame_data = {} # {id: {'centroid':..., 'box':...}}
-            
-            if results.boxes.id is not None:
-                boxes = results.boxes.xyxy.cpu().numpy()
-                track_ids = results.boxes.id.int().cpu().numpy()
-                keypoints = results.keypoints.data.cpu().numpy() # (N, 17, 3)
-                
-                for box, track_id, kp in zip(boxes, track_ids, keypoints):
-                    centroid = get_centroid(kp[:, :2])
-                    
-                    # Update History
-                    if track_id not in self.track_history:
-                        self.track_history[track_id] = deque(maxlen=SEQUENCE_LENGTH)
-                    self.track_history[track_id].append(centroid)
-                    
-                    current_frame_data[track_id] = {
-                        'centroid': centroid,
-                        'box': box,
-                        'history_len': len(self.track_history[track_id])
-                    }
+        # forget pairs not seen for a while
+        for k in [k for k, s in self.pairs.items() if self.frame_idx - s.last_seen > SEQUENCE_LENGTH]:
+            del self.pairs[k]
 
-            # --- 2. Fight Recognition Logic ---
-            active_ids = list(current_frame_data.keys())
-            fight_pairs = [] # เก็บคู่ที่ตีกันในเฟรมนี้
-            
-            # จับคู่ทุกคนกับทุกคน (Pairwise Check)
-            for i in range(len(active_ids)):
-                for j in range(i + 1, len(active_ids)):
-                    id1, id2 = active_ids[i], active_ids[j]
-                    
-                    hist1 = self.track_history[id1]
-                    hist2 = self.track_history[id2]
-                    
-                    # เช็คว่าข้อมูลครบ 64 เฟรมหรือยัง?
-                    if len(hist1) == SEQUENCE_LENGTH and len(hist2) == SEQUENCE_LENGTH:
-                        # เตรียมข้อมูลเข้าโมเดล
-                        seq1 = np.array(hist1)
-                        seq2 = np.array(hist2)
-                        input_tensor = compute_physics_features(seq1, seq2)
-                        
-                        # ทำนาย!
-                        prob = self.fight_model.predict(input_tensor, verbose=0)[0][0]
-                        
-                        if prob > CONF_THRESHOLD:
-                            fight_pairs.append((id1, id2, prob))
-                            # บันทึกสถานะว่าคู่นี้ตีกัน (Debounce 5 เฟรม)
-                            self.fight_status[f"{id1}-{id2}"] = 5 
+        alerts = {}
+        for k, s in self.pairs.items():
+            score = s.smoothed
+            if score is not None and score >= self.threshold and k[0] in people and k[1] in people:
+                alerts[k] = score
+        return people, alerts
 
-            # --- 3. Visualization ---
-            
-            # วาดเส้นและกล่อง
-            detected_ids = set()
-            
-            # 3.1 วาดคู่ที่ตีกัน (เส้นแดงเชื่อม)
-            for id1, id2, prob in fight_pairs:
-                detected_ids.add(id1)
-                detected_ids.add(id2)
-                
-                p1 = current_frame_data[id1]['centroid'].astype(int)
-                p2 = current_frame_data[id2]['centroid'].astype(int)
-                
-                # วาดเส้นเชื่อม
-                cv2.line(frame, p1, p2, COLOR_FIGHT, 4)
-                
-                # วาด % ความมั่นใจ
-                mid_x = (p1[0] + p2[0]) // 2
-                mid_y = (p1[1] + p2[1]) // 2
-                cv2.putText(frame, f"FIGHT! {prob:.0%}", (mid_x, mid_y - 10), 
-                           FONT, 0.8, COLOR_FIGHT, 3)
 
-            # 3.2 วาดกล่องคน (แยกสีตามสถานะ)
-            for track_id, info in current_frame_data.items():
-                x1, y1, x2, y2 = info['box'].astype(int)
-                hist_len = info['history_len']
-                
-                if track_id in detected_ids:
-                    # คนร้าย (สีแดง)
-                    color = COLOR_FIGHT
-                    label = f"ID:{track_id} FIGHTER"
-                elif hist_len < SEQUENCE_LENGTH:
-                    # กำลังรอข้อมูล (สีเหลือง)
-                    color = COLOR_WAIT
-                    label = f"ID:{track_id} Wait {hist_len}/{SEQUENCE_LENGTH}"
-                else:
-                    # คนปกติ (สีเขียว)
-                    color = COLOR_NORMAL
-                    label = f"ID:{track_id} Normal"
-                
-                cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-                cv2.putText(frame, label, (x1, y1 - 10), FONT, 0.5, color, 2)
+def draw(frame, people, alerts, pairs):
+    fighters = {pid for k in alerts for pid in k}
+    def box_center(pid):
+        x1, y1, x2, y2 = people[pid]["box"]
+        return int((x1 + x2) / 2), int((y1 + y2) / 2)
 
-            # 3.3 Status Bar ด้านบน
-            cv2.rectangle(frame, (0, 0), (width, 40), (0, 0, 0), -1)
-            status_text = f"Model: {os.path.basename(self.model_path)} | Persons: {len(active_ids)} | Fight: {len(fight_pairs)}"
-            cv2.putText(frame, status_text, (10, 25), FONT, 0.6, (255, 255, 255), 1)
+    for (a, b), score in alerts.items():
+        c1, c2 = box_center(a), box_center(b)
+        cv2.line(frame, c1, c2, COLOR_FIGHT, 3)
+        mid = ((c1[0] + c2[0]) // 2, (c1[1] + c2[1]) // 2 - 10)
+        cv2.putText(frame, f"FIGHT {score:.0%}", mid, FONT, 0.8, COLOR_FIGHT, 2)
+    waiting = {pid for k, s in pairs.items() if not s.scores for pid in k}
+    for pid, info in people.items():
+        x1, y1, x2, y2 = info["box"].astype(int)
+        if pid in fighters:
+            color, label = COLOR_FIGHT, f"ID {pid} FIGHT"
+        elif pid in waiting:
+            color, label = COLOR_WAIT, f"ID {pid} collecting"
+        else:
+            color, label = COLOR_NORMAL, f"ID {pid}"
+        cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+        cv2.putText(frame, label, (x1, max(15, y1 - 8)), FONT, 0.5, color, 2)
+    return frame
 
-            # Show & Save
-            cv2.imshow('AI Fight Detection System', frame)
-            if writer: writer.write(frame)
-            
-            if cv2.waitKey(1) & 0xFF == ord('q'):
+
+def main():
+    parser = argparse.ArgumentParser(description="Run fight detection on a video or camera")
+    parser.add_argument("--video", required=True, help="Video file path, or a camera index such as 0")
+    parser.add_argument("--model", default=DEFAULT_MODEL_PATH, help="Trained .keras model")
+    parser.add_argument("--yolo", default=DEFAULT_YOLO, help="YOLO pose weights")
+    parser.add_argument("--output", default="output_result.mp4", help="Annotated output video ('' to skip)")
+    parser.add_argument("--threshold", type=float, default=0.50, help="Alert threshold on the (smoothed) score")
+    parser.add_argument("--smooth", type=int, default=7,
+                        help="Causal moving average over the last N window scores of a pair (1 = off)")
+    parser.add_argument("--stride", type=int, default=STRIDE, help="Frames between predictions for a pair")
+    parser.add_argument("--no-show", action="store_true", help="Do not open a preview window")
+    args = parser.parse_args()
+
+    source = int(args.video) if args.video.isdigit() else args.video
+    cap = cv2.VideoCapture(source)
+    if not cap.isOpened():
+        sys.exit(f"Cannot open video: {args.video}")
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+
+    detector = FightDetector(args.model, args.yolo, args.threshold, args.smooth, args.stride)
+    writer = None
+    if args.output:
+        writer = cv2.VideoWriter(args.output, cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
+        print(f"Writing annotated video to {args.output}")
+
+    alert_frames = 0
+    print("Running... (press q in the preview window to stop)")
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        people, alerts = detector.step(frame)
+        if alerts:
+            alert_frames += 1
+        frame = draw(frame, people, alerts, detector.pairs)
+        cv2.rectangle(frame, (0, 0), (width, 32), (0, 0, 0), -1)
+        cv2.putText(frame, f"{os.path.basename(args.model)} | people {len(people)} | fight pairs {len(alerts)}",
+                    (10, 22), FONT, 0.6, (255, 255, 255), 1)
+        if writer:
+            writer.write(frame)
+        if not args.no_show:
+            cv2.imshow("Fight Detection", frame)
+            if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
-        
-        cap.release()
-        if writer: writer.release()
-        cv2.destroyAllWindows()
-        print("\n✅ Process Finished.")
 
-# =====================================================
-# Main Execution
-# =====================================================
+    cap.release()
+    if writer:
+        writer.release()
+    cv2.destroyAllWindows()
+    print(f"Done. Frames: {detector.frame_idx}, frames with a fight alert: {alert_frames}")
+
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run Fight Detection Inference")
-    parser.add_argument('--video', type=str, required=True, help='Path to video file')
-    parser.add_argument('--model', type=str, default=DEFAULT_MODEL_PATH, help='Path to .keras model file')
-    parser.add_argument('--output', type=str, default='output_result.mp4', help='Output video file')
-    
-    args = parser.parse_args()
-    
-    detector = FightDetector(args.video, args.model, args.output)
-    detector.process_video()
+    main()
