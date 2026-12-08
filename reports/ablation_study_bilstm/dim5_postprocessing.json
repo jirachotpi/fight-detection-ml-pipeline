@@ -1,4 +1,5 @@
 {
+  "auc_roc": 0.9762713584388125,
   "threshold_sweep": [
     {
       "threshold": 0.2,

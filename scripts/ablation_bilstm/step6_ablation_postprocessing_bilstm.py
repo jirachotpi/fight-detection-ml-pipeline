@@ -157,7 +157,11 @@ def main():
     # Dimension 5.2: Temporal Smoothing
     smoothing_results = evaluate_temporal_smoothing(y_test, y_prob, X_test)
 
+    auc = roc_auc_score(y_test, y_prob)
+    print(f"Test Set AUC-ROC: {auc:.4f}")
+
     output_data = {
+        "auc_roc": float(auc),
         "threshold_sweep": threshold_results,
         "smoothing_filters": smoothing_results
     }
