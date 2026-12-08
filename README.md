@@ -32,16 +32,21 @@ Conventional video-based violence detection models relying on raw RGB frames (e.
 This project introduces a **privacy-preserving, pose-based sequential Deep Learning pipeline** that:
 1. Extracts **17 COCO skeletal keypoints** via **YOLO11-Pose** coupled with **ByteTrack** multi-person tracking and spatial proximity candidate selection ($D_{\text{thresh}} \approx 2.5 \times H_{\text{person}}$).
 2. Transforms interacting torso centroids into **9 physics-based interaction features** over a sliding temporal window of **$T = 64$ frames** (2.13s at 30 FPS).
-3. Classifies violent vs. normal behavior using a lightweight **2-Layer Bidirectional GRU (BiGRU)** (~85,281 parameters, 1.31 MB) stabilized by a **Moving Average filter ($W = 7$, $\tau = 0.50$)**.
+3. Classifies violent vs. normal behavior using a lightweight **2-Layer Bidirectional GRU (BiGRU)** (108,481 parameters, 1.37 MB), optionally followed by a **causal Moving Average filter ($W = 7$, $\tau = 0.50$)** applied to the window scores of each tracked pair.
 
-### Headline Performance (86,025 Leakage-Free Real-World Test Sequences)
+### Headline Performance (86,025 Test Windows, Video-Level Split)
+
+Window-level results on the held-out test set (threshold $\tau = 0.50$). The moving average is computed **inside each tracked pair only**: *causal* uses the current and previous windows (what a live system can do); *centered* also uses later windows (offline review only).
 
 | Model Configuration | Features | Params | Accuracy | Fight F1 | Recall | Precision | AUC-ROC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Proposed: 2-Layer BiGRU + Moving Avg ($W=7$)** | **9 Physics** | **~85,281** | **97.35%** | **0.8914** | **0.8777** | **0.9055** | **0.9805** |
-| **2-Layer BiLSTM + Moving Avg ($W=7$)** | 9 Physics | ~141,889 | 97.04% | 0.8788 | 0.8674 | 0.8905 | 0.9763 |
-| **2-Layer BiGRU (Baseline — Unsmoothed)** | 9 Physics | ~85,281 | 95.88% | 0.8337 | 0.8400 | 0.8300 | 0.9805 |
-| **2-Layer BiLSTM (Baseline — Unsmoothed)** | 9 Physics | ~141,889 | 95.08% | 0.8062 | 0.8273 | 0.7862 | 0.9763 |
+| **2-Layer BiGRU (raw window score)** | 9 Physics | 108,481 | **95.67%** | **0.8285** | 0.8450 | 0.8126 | **0.9807** |
+| **2-Layer BiGRU + causal Moving Avg ($W=7$)** | 9 Physics | 108,481 | **96.79%** | **0.8702** | 0.8691 | 0.8714 | — |
+| 2-Layer BiGRU + centered Moving Avg ($W=7$, offline) | 9 Physics | 108,481 | 97.00% | 0.8768 | 0.8632 | 0.8909 | — |
+| 2-Layer BiLSTM (raw window score) | 9 Physics | 141,889 | 95.08% | 0.8062 | 0.8273 | 0.7862 | 0.9763 |
+| 2-Layer BiLSTM + causal Moving Avg ($W=7$) | 9 Physics | 141,889 | 96.41% | 0.8549 | 0.8539 | 0.8559 | — |
+
+> **Correction (Dec 2026):** earlier versions of this README reported 97.35% / F1 0.8914 for "BiGRU + Moving Avg (W=7)". That figure smoothed the whole flattened test set, mixing windows of different videos and pairs and using future windows, so it overstated the result. The leak-free numbers above replace it ([`scripts/pair_smoothing.py`](scripts/pair_smoothing.py), [`reports/ablation_study_BEST_NOW2/dim5_postprocessing.json`](reports/ablation_study_BEST_NOW2/dim5_postprocessing.json)).
 
 > **Full-Stack Production Platform:**  
 > Companion repository [**fight-detection-dashboard**](https://github.com/jirachotpi/fight-detection-dashboard) implements the Three-Tier Hybrid Edge-Cloud system (FastAPI, Redis Pub/Sub, MongoDB, Cloudflare Zero-Trust Tunnel, Next.js 16 Dashboard, 8–10s auto MP4 evidence clipping, and Multimodal Multilingual CLIP video search).
@@ -56,7 +61,7 @@ This project introduces a **privacy-preserving, pose-based sequential Deep Learn
 </div>
 
 ### 1. Datasets & Leakage-Free Video-Level Split
-Compiled from **4 surveillance benchmarks** totaling **2,432 videos** (941 Fight / 1,491 Normal at 720p–1080p, 25–30 FPS): **UBI-Fights** (1,000 clips), **CCTV-Fights** (1,000 clips), **RWF-2000** (400 clips), and **Kranok-NV** (32 clips). Strict **video-level hold-out splitting** prevents any frame overlap across splits:
+Compiled from **4 public sources** totaling **2,432 video clips** (941 Fight / 1,491 Normal): **UBI-Fights** (781 clips), **CCTV-Fights-style** footage (739 clips), **Kranok-NV** (570 clips), and **RWF-2000** (342 clips). Splitting is done **per video**, so windows from one video never appear in two splits. Train is undersampled to 50/50; validation and test keep the natural imbalance:
 
 | Dataset Split | Normal Sequences | Fight Sequences | Total Sequences ($T=64$) | Fight Ratio |
 | :--- | :---: | :---: | :---: | :---: |
@@ -69,22 +74,22 @@ Compiled from **4 surveillance benchmarks** totaling **2,432 videos** (941 Fight
 For each candidate pair $(A, B)$ with torso centroids $C_{a,t}, C_{b,t}$ (averaged over COCO shoulders & hips $\{5, 6, 11, 12\}$):
 * **Individual Kinematics (6 dims):** Velocities ($v_a, v_b$), accelerations ($a_a, a_b$), and movement direction angles ($d_a, d_b = \text{atan2}(\Delta y, \Delta x)$).
 * **Interpersonal Interaction (3 dims):** Euclidean torso distance ($dist$), frame-to-frame distance change ($\Delta dist$), and mutual approach velocity ($approach\_vel = -\Delta dist / \Delta t$).
-* Standardized via training-set Z-score normalization into tensors of shape `(N, 64, 9)`.
+* Keypoint coordinates are divided by frame width/height (0–1) before the features are computed; the features are **not** further standardized (angles stay in radians). Tensor shape `(N, 64, 9)`.
 
 ### 3. Sequential Neural Architecture (`2-Layer BiGRU`)
-`SpatialDropout1D(0.2)` → `BiGRU(64 units × 2, return_sequences=True)` → `BatchNorm + Dropout(0.4)` → `BiGRU(32 units × 2)` → `BatchNorm + Dropout(0.4)` → `Dense(16, ReLU) + Dropout(0.3)` → `Dense(1, Sigmoid)`.
+`BiGRU(64 units × 2, return_sequences=True)` → `BatchNorm + Dropout(0.4)` → `BiGRU(64 units × 2)` → `BatchNorm + Dropout(0.4)` → `Dense(32, ReLU)` → `Dense(1, Sigmoid)` — 108,481 parameters (as stored in `models/fight_detection_final_BiGRU.keras`).
 
 ---
 
 ## Experimental Evaluation
 
-### 1. Controlled Benchmark vs. Traditional Joint Angles (86,025 Test Sequences)
-To evaluate whether interpersonal kinematics outperform static single-person pose geometry in real CCTV scenes, we benchmarked our **9 Physics Features** against the **16 Joint Angles** method of Kwan-Loo et al. under identical YOLO11-Pose keypoints and identical test splits:
+### 1. Benchmark vs. Traditional Joint Angles
+To evaluate whether interpersonal kinematics outperform single-person pose geometry in CCTV scenes, we compared our **9 Physics Features** with the **16 Joint Angles** method of Kwan-Loo et al. Both use the same YOLO11-Pose keypoints and the same videos, but **the windowing and test sets differ** (86,025 pair windows for the physics features vs. 162,198 samples for the joint-angle models), so the rows below are indicative rather than a strict head-to-head:
 
 | Rank | Model & Method | Feature Set | Dim | Accuracy | Fight F1 | Recall | Precision |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **Proposed: 2-Layer BiGRU + Moving Avg ($W=7$)** | **9 Physics Features** | **9** | **97.35%** | **0.8914** | **0.8777** | **0.9055** |
-| 2 | **Proposed: 2-Layer BiGRU (Baseline)** | **9 Physics Features** | **9** | **95.88%** | **0.8337** | **0.8400** | **0.8300** |
+| **1** | **Proposed: 2-Layer BiGRU + causal Moving Avg ($W=7$)** | **9 Physics Features** | **9** | **96.79%** | **0.8702** | **0.8691** | **0.8714** |
+| 2 | **Proposed: 2-Layer BiGRU (raw)** | **9 Physics Features** | **9** | **95.67%** | **0.8285** | **0.8450** | **0.8126** |
 | 3 | **Proposed: 2-Layer BiLSTM (Baseline)** | **9 Physics Features** | **9** | **95.08%** | **0.8062** | **0.8273** | **0.7862** |
 | 4 | Controlled: 2-Layer BiGRU | 16 Joint Angles | 16 | 63.39% | 0.5313 | 0.6482 | 0.4502 |
 | 5 | Baseline: Frame Dense DNN (Kwan-Loo et al.) | 16 Joint Angles | 16 | 67.25% | 0.3518 | 0.2776 | 0.4801 |
@@ -92,7 +97,7 @@ To evaluate whether interpersonal kinematics outperform static single-person pos
 | 7 | Baseline: Seq Flatten DNN | 16 Joint Angles | 16 | 55.28% | 0.4624 | 0.6007 | 0.3758 |
 
 #### Literature Replication Validation on Kranok-NV
-To verify that our implementation of Kwan-Loo et al. faithfully followed the original paper before testing on complex CCTV footage, we validated our reproduction directly on the **Kranok-NV** dataset (achieving **99.81% Video-Level Accuracy** vs. 98.81% reported, and **98.11% Frame-Level Accuracy** vs. 98.28% reported — within 0.06–0.17% of the original paper):
+To verify that our implementation of Kwan-Loo et al. faithfully followed the original paper before testing on complex CCTV footage, we validated our reproduction directly on the **Kranok-NV** dataset (**99.81% video-level accuracy** vs. 98.81% reported (+1.00 pt), and **98.11% frame-level accuracy** vs. 98.28% reported (−0.17 pt)):
 
 <div align="center">
   <img src="docs/assets/kwanloo_reproduction_comparison.png" alt="Replication Validation on Kranok-NV Dataset" width="88%" />
@@ -112,19 +117,22 @@ To verify that our implementation of Kwan-Loo et al. faithfully followed the ori
   <img src="docs/assets/roc_curve_BiLSTM.png" alt="ROC Curve 2-Layer BiLSTM" width="48%" />
 </div>
 
-* On the 86,025 test set, **2-Layer BiGRU** achieves TP = 8,907, TN = 73,562, FP = 1,821, FN = 1,735 (**AUC = 0.9805**), outperforming **2-Layer BiLSTM** (**AUC = 0.9763**) while requiring **40% fewer parameters** (~85,281 vs. ~141,889).
+* On the 86,025 test windows (raw score, $\tau = 0.50$), **2-Layer BiGRU** gets TP = 8,992, TN = 73,309, FP = 2,074, FN = 1,650 (**AUC = 0.9807**); **2-Layer BiLSTM** gets TP = 8,804, TN = 72,989, FP = 2,394, FN = 1,838 (**AUC = 0.9763**). The BiGRU has **~24% fewer parameters** (108,481 vs. 141,889).
+* The two final models were not trained under an identical schedule, so part of the gap may come from training rather than the cell type.
 
 ---
 
 ### 3. Five-Axis Master Ablation Study
 
-| Axis | Experimental Scope | Key Scientific Finding |
+Axes 1–4 retrain every variant for a short, fixed budget of **8 epochs**, so they are compared with the same 8-epoch 2-layer BiGRU reference (**F1 0.7167**, $T=64$), not with the fully trained model above.
+
+| Axis | Experimental Scope | Key Finding |
 | :--- | :--- | :--- |
-| **1. LOO Feature Ablation** | Leave-one-out removal across all 9 physics features | Movement directions ($d_a, d_b$) and velocities ($v_a, v_b$) are most critical; removing $d_a$ causes F1 to drop by **51.99% points** (to 0.3138). |
-| **2. Architecture Ablation** | 11 architectures (BiGRU, BiLSTM, Wide/3-Layer, 1D-CNN, Transformer, UniRNN, MLP) | **2-Layer BiGRU (0.8337 F1)** ranks #1; non-temporal Dense MLP drops to **0.3753 F1**, proving temporal modeling is essential. |
-| **3. Temporal Window ($T$)** | $T \in \{8, 16, 32, 48, 64\}$ frames | Short windows ($T=8$, 0.27s) yield only **0.5197 F1**; **$T=64$ frames (2.13s)** captures the full strike-and-recoil cycle. |
-| **4. Regularization** | BatchNorm & Dropout ablation | Removing BatchNorm drops F1 to **0.6588**; removing Dropout (`0.0`) causes severe overfitting (30.91% test accuracy). |
-| **5. Temporal Smoothing** | Raw vs. Moving Average ($W \in \{3,5,7\}$) & Consecutive-K | **Moving Average ($W=7$)** suppresses single-frame flicker, raising Accuracy to **97.35%** and Fight F1 to **0.8914** (+6.3% gain). |
+| **1. LOO Feature Ablation** | Leave-one-out removal across all 9 physics features | Movement directions ($d_a, d_b$) and velocities ($v_a, v_b$) matter most; removing $d_a$ drops F1 to **0.3138** (vs. 0.7167 reference). |
+| **2. Architecture Ablation** | 10 alternatives (BiLSTM, Wide/Narrow/1-/3-Layer BiGRU, 1D-CNN, Transformer, UniRNN, MLP) | Under the same budget, **Wide BiGRU-128 (F1 0.7887)** and **3-Layer BiGRU (0.7237)** score slightly above the 2-layer reference (0.7167); the 2-layer model was kept for its size/speed. The non-temporal Dense MLP drops to **0.3828 F1**, so temporal modeling clearly matters. |
+| **3. Temporal Window ($T$)** | $T \in \{8, 16, 32, 48, 64\}$ frames | Short windows ($T=8$, 0.27s) yield only **0.5197 F1**; **$T=64$ frames (2.13s)** gives the best F1 (0.7167). |
+| **4. Regularization** | BatchNorm & Dropout ablation | Removing BatchNorm drops F1 to **0.6588**; with Dropout 0.0 the 8-epoch run collapses toward predicting "fight" (30.91% accuracy, recall 0.98). |
+| **5. Temporal Smoothing** | Raw vs. Moving Average ($W \in \{3,5,7\}$, causal & centered) & Consecutive-K — all inside each tracked pair | **Causal Moving Average ($W=7$)** raises F1 from **0.8285 → 0.8702** (accuracy 95.67% → 96.79%). Consecutive-K hurts recall badly because most fight tracks are only ~2 windows long. |
 
 <div align="center">
   <img src="docs/assets/feature_importance_drop.png" alt="Leave-One-Out Feature Importance Drop" width="48%" />
@@ -139,7 +147,7 @@ To verify that our implementation of Kwan-Loo et al. faithfully followed the ori
 
 ## Real-Time Latency & Throughput
 
-Benchmarked on **AMD Ryzen 5 5600 (6C/12T) + 16 GB DDR4 + NVIDIA GeForce RTX 5060 (8 GB GDDR7)**:
+Measured by the author on **AMD Ryzen 5 5600 (6C/12T) + 16 GB DDR4 + NVIDIA GeForce RTX 5060 (8 GB GDDR7)**. The feature and BiGRU rows come from [`scripts/benchmark_latency.py`](scripts/benchmark_latency.py); the YOLO, end-to-end and network rows are the author's measurements and their logs are not included in this repository:
 
 | System Component | Measured Performance |
 | :--- | :---: |
@@ -157,7 +165,7 @@ Benchmarked on **AMD Ryzen 5 5600 (6C/12T) + 16 GB DDR4 + NVIDIA GeForce RTX 506
 fight-detection-ml-pipeline/
 ├── docs/assets/                        # Publication-grade evaluation plots & pipeline diagram
 ├── models/
-│   └── fight_detection_final_BiGRU.keras   # Primary 2-Layer BiGRU model (~85K params, 1.31 MB)
+│   └── fight_detection_final_BiGRU.keras   # Primary 2-Layer BiGRU model (108,481 params, 1.37 MB)
 ├── scripts/
 │   ├── step2_extract_keypoints_yolo.py     # YOLO11-Pose 17-keypoint extraction
 │   ├── step3_candidate_selection_yolo2.py  # ByteTrack & spatial proximity pair selection
