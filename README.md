@@ -159,6 +159,15 @@ Measured by the author on **AMD Ryzen 5 5600 (6C/12T) + 16 GB DDR4 + NVIDIA GeFo
 
 ---
 
+## Known Limitations
+
+* **Window-level metrics.** All accuracy/F1 numbers are per 64-frame pair window. The live pipeline (alerts per video or per event) has not been evaluated on a labelled set.
+* **Dataset rebuild.** `scripts/step4_feature_engineering_v2_NEWDATA.py` keeps fight windows only if `avg_dist <= 400` and `max_vel >= 1.5`, thresholds written for pixel coordinates. On the 0–1 coordinates stored by step 2 this would drop every fight window, so the dataset in `data/processed/datasets_final/FULL_DATA_step4_v2_olddata_NEW` was produced by an earlier variant of the script that is not preserved exactly. The saved `.npy` files are the reference for all reported results.
+* **Missing poses in training data.** When YOLO found no pose in a person crop, step 2 stored all-zero keypoints, so the centroid jumps to (0, 0) for that frame. Such jumps appear in 61–69% of test windows (both classes). `step6_inference.py` skips frames without a pose instead, so live inputs are cleaner than the training inputs.
+* **Different selection of pairs.** Training used the pairs chosen by step 3; `step6_inference.py` scores every pair of people standing within 2.5 × person height of each other, which can include harder pairs than the test set.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -171,7 +180,8 @@ fight-detection-ml-pipeline/
 │   ├── step3_candidate_selection_yolo2.py  # ByteTrack & spatial proximity pair selection
 │   ├── step4_feature_engineering_v3_advanced.py # 9 Physics Interaction Features pipeline
 │   ├── step5_train_final.py                # 2-Layer BiGRU training with EarlyStopping
-│   ├── step6_inference.py                  # Real-time inference & Moving Average (W=7) filter
+│   ├── step6_inference.py                  # Video/webcam inference (same features as training) + causal W=7 filter
+│   ├── pair_smoothing.py                   # Leak-free per-pair smoothing used in evaluation
 │   ├── benchmark_latency.py                # Component-level GPU/CPU latency benchmark
 │   ├── ablation_best_now2/                 # 5-Axis Master Ablation Study scripts
 │   ├── ablation_bilstm/                    # Comparative BiLSTM ablation scripts
@@ -197,9 +207,13 @@ python -m venv venv
 # Windows: venv\Scripts\activate  |  Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
 
-# 3. Run real-time inference on a video stream or MP4 clip
-python scripts/step6_inference.py --source path/to/video.mp4 --model models/fight_detection_final_BiGRU.keras
+# 3. Run inference on an MP4 clip (or --video 0 for a webcam)
+python scripts/step6_inference.py --video path/to/video.mp4 --model models/fight_detection_final_BiGRU.keras
+#    --smooth 7      causal moving average over the last 7 window scores of a pair (1 = off)
+#    --no-show       no preview window;  --output result.mp4  annotated video
 ```
+
+`yolo11n-pose.pt` is downloaded automatically by Ultralytics on first run. The `.keras` model in `models/` is the one evaluated above.
 
 ---
 
