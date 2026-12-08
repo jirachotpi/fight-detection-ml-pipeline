@@ -13,10 +13,13 @@ from sklearn.model_selection import train_test_split
 from scipy.interpolate import interp1d
 import random
 
+# Project root (this file lives in scripts/), so paths work on any machine.
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # =====================================================
 # ⚙️ Configuration
 # =====================================================
-INPUT_CANDIDATES = "D:\\fight_detection_project\\data\\processed\\candidates_LEATEST_V2\\candidate_pairs.json"
+INPUT_CANDIDATES = os.path.join(PROJECT_ROOT, "data/processed/candidates_LEATEST_V2/candidate_pairs.json")
 OUTPUT_DIR = "data/processed/datasets_final/FULL_DATA_step4_v2_olddata_NEW2"
 
 SEQUENCE_LENGTH = 64

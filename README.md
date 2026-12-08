@@ -187,7 +187,6 @@ fight-detection-ml-pipeline/
 │   ├── ablation_bilstm/                    # Comparative BiLSTM ablation scripts
 │   └── kwanloo_reproduction/               # Kwan-Loo et al. replication & controlled benchmark
 ├── reports/                            # Structured ablation & benchmark evaluation logs
-├── utils/                              # Kinematic & geometry helper modules
 ├── requirements.txt                    # Python dependencies
 ├── README.md                           # English documentation
 └── README.th.md                        # Thai documentation
