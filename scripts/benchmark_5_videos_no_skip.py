@@ -10,6 +10,9 @@ import tensorflow as tf
 from ultralytics import YOLO
 from tensorflow.keras.models import load_model
 
+# Project root (this file lives in scripts/), so paths work on any machine.
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # ================= HARDWARE CHECK =================
 print("\n" + "="*40)
 print("🖥️  ตรวจสอบสถานะฮาร์ดแวร์ (Hardware Status)")
@@ -36,12 +39,12 @@ VIDEO_PATHS = [
     r"data/raw_videos/fight/F_1_0_1_0_5.mp4"
 ]
 
-OUTPUT_DIR = r"D:\fight_detection_project\reports\benchmark_results_no_skip"  # เปลี่ยนเป็นโฟลเดอร์ที่คุณต้องการเซฟผลลัพธ์
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "reports/benchmark_results_no_skip")  # เปลี่ยนเป็นโฟลเดอร์ที่คุณต้องการเซฟผลลัพธ์
 SEQ_LEN = 64
 
 MODELS_TO_COMPARE = {
-    "BiGRU": r"D:\fight_detection_project\models\fight_detection_final_BiGRU_20260308_203134.keras",
-    "BiLSTM": r"D:\fight_detection_project\models\fight_detection_final_BiLSTM_20260308_223018.keras"
+    "BiGRU": os.path.join(PROJECT_ROOT, "models/fight_detection_final_BiGRU_20260308_203134.keras"),
+    "BiLSTM": os.path.join(PROJECT_ROOT, "models/fight_detection_final_BiLSTM_20260308_223018.keras")
 }
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)

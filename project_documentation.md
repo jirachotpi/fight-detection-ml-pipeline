@@ -519,9 +519,7 @@ python step6_inference.py --video input.mp4 --model models/fight_detection_final
 | `step6_model_training.py` | 9.1 KB | Early model training |
 | `visualize_keypoints_tracking.py` | 19.6 KB | วาด keypoints + skeleton lines |
 
-โฟลเดอร์ `scripts/scripts/`:
-- `app.py` — ไฟล์ว่าง (placeholder)
-- `step3_candidate_selection_yolo2.py` — สำเนาซ้ำ
+(โฟลเดอร์ `scripts/scripts/` ที่มีไฟล์ว่างและสำเนาซ้ำถูกลบแล้ว)
 
 ---
 
