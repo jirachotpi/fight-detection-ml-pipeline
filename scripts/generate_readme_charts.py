@@ -1,8 +1,9 @@
 # scripts/generate_readme_charts.py
 # =====================================================
-# Rebuild the two README charts from the saved evaluation JSON files:
+# Rebuild the README charts from the saved evaluation JSON files:
 #   docs/assets/benchmark_bigru_vs_bilstm.png  (final models, 86,025 test windows)
 #   docs/assets/architecture_comparison.png    (8-epoch architecture ablation)
+#   docs/assets/feature_importance_drop.png    (8-epoch leave-one-out feature ablation)
 # Run from the repository root:  python scripts/generate_readme_charts.py
 # =====================================================
 
@@ -108,8 +109,38 @@ def plot_architectures():
     plt.close(fig)
 
 
+def plot_feature_drop():
+    """Leave-one-out runs were trained for 8 epochs, so the drop is measured against
+    the 2-layer BiGRU trained for 8 epochs too (T = 64), not the fully trained model."""
+    loo = load(os.path.join(BIGRU_DIR, "dim1_features.json"))["leave_one_out"]
+    window = load(os.path.join(BIGRU_DIR, "dim3_temporal_window.json"))
+    ref = next(r for r in window if r.get("window_length") == 64)["f1"]
+
+    rows = sorted(((r["variant"].replace("w_o_", "w/o "), (ref - r["f1"]) * 100) for r in loo),
+                  key=lambda r: r[1])
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors = ["#e0385c" if d > 0 else "#10b981" for _, d in rows]
+    bars = ax.barh([r[0] for r in rows], [r[1] for r in rows], color=colors, edgecolor="#1e293b")
+    ax.axvline(0, color="#1e293b", lw=1)
+    for b, (_, d) in zip(bars, rows):
+        x = d + 0.6 if d >= 0 else d - 0.6
+        ax.text(x, b.get_y() + b.get_height() / 2, f"{-d:+.2f}", va="center",
+                ha="left" if d >= 0 else "right", fontsize=10, fontweight="bold")
+    lo = min(r[1] for r in rows)
+    ax.set_xlim(min(lo - 6, -6), max(r[1] for r in rows) + 8)
+    ax.set_xlabel(f"F1 drop vs. 8-epoch 2-layer BiGRU reference (F1 {ref:.4f}), % points",
+                  fontweight="bold")
+    ax.set_title("Leave-One-Out Feature Ablation: every run trained for 8 epochs (T = 64)",
+                 fontweight="bold")
+    ax.grid(axis="x", linestyle="--", alpha=0.5)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT_DIR, "feature_importance_drop.png"), dpi=200)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     plot_final_models()
     plot_architectures()
+    plot_feature_drop()
     print("Charts written to", OUT_DIR)
