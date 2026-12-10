@@ -223,6 +223,18 @@ python scripts/step6_inference.py --video path/to/video.mp4 --model models/fight
 
 ---
 
+## Capstone Project Team
+
+Capstone project for the B.Sc. in Artificial Intelligence, College of Computing, Khon Kaen University (academic year 2026).
+
+| Role | Name | GitHub |
+|---|---|---|
+| Team member | Natdanai Somsuai | [@Natdanai137](https://github.com/Natdanai137) |
+| Team member | Jirachot Pimpalia | [@jirachotpi](https://github.com/jirachotpi) |
+| Project advisor | Asst. Prof. Phaisan Padungweang, Ph.D. | — |
+
+---
+
 ## Author & Copyright
 
 **Jirachot Pimpalia**  
